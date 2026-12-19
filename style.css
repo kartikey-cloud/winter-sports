@@ -611,3 +611,44 @@ html.active {
     justify-content: center;
   }
 }
+
+/* Keep both links reachable before the sticky sequence starts on short screens. */
+@media (orientation: landscape) and (max-height: 740px) {
+  .hero {
+    grid-template-rows: auto minmax(0, 1fr) auto;
+  }
+  .poster {
+    width: min(86vw, calc(204svh - 340px));
+  }
+  header {
+    padding-block: 12px;
+  }
+  .base {
+    padding-block: 10px 16px;
+  }
+  #share {
+    padding: 10px 15px;
+  }
+}
+@media (orientation: landscape) and (max-height: 490px) {
+  .poster {
+    width: min(80vw, calc(204svh - 274px));
+  }
+  header {
+    padding-block: 8px;
+  }
+  .brand {
+    font-size: 18px;
+  }
+  #share {
+    padding: 8px 14px;
+  }
+  .base {
+    padding-block: 6px 10px;
+  }
+  .scroll svg {
+    width: 34px;
+    height: 34px;
+    padding: 7px;
+  }
+}
