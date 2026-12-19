@@ -39,7 +39,7 @@ modal.onclick = (e) => {
 const art = select(".art");
 const motion = matchMedia("(prefers-reduced-motion: no-preference)");
 select(".hero").onpointermove = (e) => {
-  if (motion.matches && e.pointerType === "mouse")
+  if (motion.matches && scrollY === 0 && e.pointerType === "mouse")
     art.style.setProperty(
       "--turn",
       (e.clientX / innerWidth - 0.5) * 30 + "deg",
