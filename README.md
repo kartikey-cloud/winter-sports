@@ -2,6 +2,6 @@
 
 **Live:** https://kartikey-cloud.github.io/winter-sports/
 
-This repository holds only the published, compressed website. The source is private.
+GitHub Pages serves the invitation from main. Update the match schedule in invite.js when confirmed. The original experiences remain available at classic.html and v2/. Font licenses are in assets/
 
 Copyright © 2026 kartikey-cloud. All rights reserved. No permission is granted to copy, modify or redistribute any part of this site without the author's written permission.
