@@ -23,8 +23,9 @@
       content="https://kartikey-cloud.github.io/winter-sports/assets/invite.jpg"
     />
     <link rel="icon" href="assets/ball.webp" />
-    <link rel="stylesheet" href="style.css" />
-    <script defer src="invite.js"></script>
+    <link rel="stylesheet" href="style.css?rally" />
+    <script defer src="invite.js?rally"></script>
+    <script defer src="rally.js"></script>
   </head>
   <body>
     <svg style="position: absolute; width: 0; height: 0" aria-hidden="true">
@@ -46,111 +47,108 @@
       </defs>
     </svg>
     <main>
-      <section class="hero" id="top">
-        <header>
-          <a class="brand" href="#top"
-            ><svg viewBox="0 0 54 40" aria-hidden="true">
-              <g fill="currentColor" transform="skewX(-22)">
-                <path d="M16 3h10v34H16zM30 3h10v34H30zM44 3h10v34H44z" />
-              </g></svg
-            >Control Mgt</a
-          >
-          <nav>
-            <a href="#details">Match details</a><a href="#venue">Venue</a>
-          </nav>
-          <button id="share">
-            Share invite
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-              <path
-                d="M9 8H4v13h13v-5M11 13 21 3M12 3h9v9"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="2"
-              />
-            </svg>
-          </button>
-        </header>
-        <div class="poster">
-          <h1>Winter<br />Sports <span>Volleyball</span></h1>
-          <div class="art" aria-hidden="true">
-            <svg class="orbit" viewBox="0 0 800 500">
-              <path
-                d="M100 404C-112 384 516 28 731 76C914 118 273 467 100 404Z"
-              />
-            </svg>
-            <img
-              class="ball"
-              src="assets/ball.webp"
-              fetchpriority="high"
-              alt=""
-            />
-            <svg class="orbit front" viewBox="0 0 800 500">
-              <path d="M731 76C914 118 273 467 100 404" />
-            </svg>
-            <svg class="spark"><use href="#star" /></svg
-            ><svg class="spark small"><use href="#star" /></svg
-            ><svg class="spark last"><use href="#star" /></svg>
+      <div class="stage">
+        <div class="rally" aria-hidden="true">
+          <canvas></canvas><strong id="beat"></strong>
+          <div class="tracker">
+            Scroll to spike
+            <div><i></i></div>
+            <span>↓</span>
           </div>
         </div>
-        <div class="base">
-          <a id="watch" href="assets/spike.mp4"
-            ><span class="thumb"
-              ><img src="v2/f/p110.jpg" alt="" /><svg
-                viewBox="0 0 20 20"
-                aria-hidden="true"
-              >
-                <path fill="currentColor" d="M6 3 17 10 6 17Z" /></svg></span
-            >Watch film</a
-          >
-          <a class="scroll" href="#details"
-            >Scroll to explore
-            <svg aria-hidden="true"><use href="#arrow" /></svg
-          ></a>
-        </div>
-      </section>
-      <section id="details">
-        <div>
-          <h2>See you<br />on court.</h2>
-          <p>You're invited to play volleyball with Control Mgt in Gurugram.</p>
-        </div>
-        <div class="info">
-          <h3>Match details</h3>
-          <dl>
-            <dt>Date &amp; time</dt>
-            <dd id="when">To be confirmed</dd>
-            <dt id="venue">Venue</dt>
-            <dd>
-              Sportyzo Badminton Academy
-              <address>
-                Emaar Emerald Hills, Golf Course Ext Road, opposite Ivory Block,
-                Sector 65, Gurugram
-              </address>
-            </dd>
-          </dl>
-          <a
-            class="map"
-            href="https://maps.app.goo.gl/wKbCTDP1fDQxmLzT6?g_st=ic"
-            target="_blank"
-            rel="noopener"
-            >Get directions <svg aria-hidden="true"><use href="#arrow" /></svg
-          ></a>
-        </div>
-      </section>
+        <a href="#details" class="skip">Match details ↓</a>
+
+        <section class="hero" id="top">
+          <header>
+            <a class="brand" href="#top"
+              ><svg viewBox="0 0 54 40" aria-hidden="true">
+                <g fill="currentColor" transform="skewX(-22)">
+                  <path d="M16 3h10v34H16zM30 3h10v34H30zM44 3h10v34H44z" />
+                </g></svg
+              >Control Mgt</a
+            >
+            <nav>
+              <a href="#details">Match details</a><a href="#venue">Venue</a>
+            </nav>
+            <button id="share">
+              Share invite
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path
+                  d="M9 8H4v13h13v-5M11 13 21 3M12 3h9v9"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                />
+              </svg>
+            </button>
+          </header>
+          <div class="poster">
+            <h1>Winter<br />Sports <span>Volleyball</span></h1>
+            <div class="art" aria-hidden="true">
+              <svg class="orbit" viewBox="0 0 800 500">
+                <path
+                  d="M100 404C-112 384 516 28 731 76C914 118 273 467 100 404Z"
+                />
+              </svg>
+              <img
+                class="ball"
+                src="assets/ball.webp"
+                fetchpriority="high"
+                alt=""
+              />
+              <svg class="orbit front" viewBox="0 0 800 500">
+                <path d="M731 76C914 118 273 467 100 404" />
+              </svg>
+              <svg class="spark"><use href="#star" /></svg
+              ><svg class="spark small"><use href="#star" /></svg
+              ><svg class="spark last"><use href="#star" /></svg>
+            </div>
+          </div>
+          <div class="base">
+            <a class="scroll" href="#play"
+              >Scroll to play <svg aria-hidden="true"><use href="#arrow" /></svg
+            ></a>
+            <a href="#details">Match details ↘</a>
+          </div>
+        </section>
+        <div id="play" aria-hidden="true"></div>
+        <div class="ink"></div>
+        <section id="details" tabindex="-1">
+          <div>
+            <h2>See you<br />on court.</h2>
+            <p>
+              You're invited to play volleyball with Control Mgt in Gurugram.
+            </p>
+          </div>
+          <div class="info">
+            <h3>Match details</h3>
+            <dl>
+              <dt>Date &amp; time</dt>
+              <dd id="when">To be confirmed</dd>
+              <dt id="venue">Venue</dt>
+              <dd>
+                Sportyzo Badminton Academy
+                <address>
+                  Emaar Emerald Hills, Golf Course Ext Road, opposite Ivory
+                  Block, Sector 65, Gurugram
+                </address>
+              </dd>
+            </dl>
+            <a
+              class="map"
+              href="https://maps.app.goo.gl/wKbCTDP1fDQxmLzT6?g_st=ic"
+              target="_blank"
+              rel="noopener"
+              >Get directions <svg aria-hidden="true"><use href="#arrow" /></svg
+            ></a>
+          </div>
+        </section>
+      </div>
     </main>
     <footer>
-      <a href="classic.html">Original animation</a><a href="v2/">Scroll film</a
+      <button class="again">Replay the spike ↑</button
       ><a href="#top">Back to top ↑</a>
     </footer>
-    <dialog id="film" aria-label="Volleyball film">
-      <form method="dialog"><button>Close ×</button></form>
-      <video
-        controls
-        playsinline
-        preload="none"
-        src="assets/spike.mp4"
-        aria-label="Silent animation of a volleyball player running, jumping and spiking the ball"
-      ></video>
-    </dialog>
     <dialog id="link" aria-label="Share invite">
       <form method="dialog"><button>Close ×</button></form>
       <label>Invite link<input readonly /></label

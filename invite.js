@@ -1,13 +1,4 @@
 const select = (selector) => document.querySelector(selector);
-const film = select("#film");
-const video = select("video");
-select("#watch").onclick = (event) => {
-  event.preventDefault();
-  film.showModal();
-  video.currentTime = 0;
-  video.play().catch(() => {});
-};
-film.onclose = () => video.pause();
 const share = select("#link");
 const field = select("input");
 const statusText = select("[role=status]");
@@ -33,18 +24,18 @@ select("#copy").onclick = async () => {
     statusText.textContent = "Copy the selected link manually.";
   }
 };
-for (const modal of [film, share])
-  modal.onclick = (e) => {
-    if (e.target !== modal) return;
-    const rect = modal.getBoundingClientRect();
-    if (
-      e.clientX < rect.left ||
-      e.clientX > rect.right ||
-      e.clientY < rect.top ||
-      e.clientY > rect.bottom
-    )
-      modal.close();
-  };
+const modal = share;
+modal.onclick = (e) => {
+  if (e.target !== modal) return;
+  const rect = modal.getBoundingClientRect();
+  if (
+    e.clientX < rect.left ||
+    e.clientX > rect.right ||
+    e.clientY < rect.top ||
+    e.clientY > rect.bottom
+  )
+    modal.close();
+};
 const art = select(".art");
 const motion = matchMedia("(prefers-reduced-motion: no-preference)");
 select(".hero").onpointermove = (e) => {
