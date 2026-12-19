@@ -2,6 +2,16 @@
 
 **Live:** https://kartikey-cloud.github.io/winter-sports/
 
-GitHub Pages serves the invitation from main. Update the match schedule in invite.js when confirmed. The scroll sequence in rally.js uses the articulated figure in player.js and moves the original homepage ball. The player renderer is adapted from classic.html. It requires no frames or video files. The original experiences remain available at classic.html and v2/. Font licenses are in assets/
+GitHub Pages serves the invitation from the root of `main`. Set the two ISO timestamps in `invite.js` once the match schedule is confirmed. The venue, address and directions link are in `index.html`.
+
+## Scroll animation
+
+- `player.js` projects an articulated 3D player onto a transparent canvas. The stance and swing use the original rig from `classic.html`, a new ankle path for the approach and a separately drawn face.
+- `rally.js` maps scroll position to pose and camera motion. It uses the same ball image from the opening poster through the spike and bounce. The final rotation aligns the white panel with the accessible match information in the HTML.
+- `style.css` keeps the action on the page and shows the poster and invitation in normal reading order when reduced motion is enabled. No video or frame sequence is loaded.
+
+To check changes, scroll in both directions and test the match details link on desktop and mobile. Update the asset query strings in `index.html` when publishing changed assets.
+
+The earlier versions remain at `classic.html` and `v2/`. Font licenses are in `assets/`.
 
 Copyright © 2026 kartikey-cloud. All rights reserved. No permission is granted to copy, modify or redistribute any part of this site without the author's written permission.

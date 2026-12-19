@@ -185,13 +185,7 @@ const athlete = (() => {
       ["F", -1],
     ]) {
       const l = t["a" + a],
-        c =
-          18 *
-          n(
-            (Math.abs(Math.cos(l * o)) < 0.4 || l > 60) && l > 60 && l < 300
-              ? 1
-              : 0,
-          ),
+        c = 18 * n((l - 40) / 52) * n((330 - l) / 50),
         r = f(f(F, d, s * C), h, c),
         i = q(l, t["ab" + a], s),
         u = q(l + t["e" + a], t["fb" + a], s),
@@ -222,7 +216,7 @@ const athlete = (() => {
       (e.dF = y),
       (e.dR = M(m(y, [0, 1, 0]))),
       (e.dU = m(e.dR, y)),
-      (e.head = f(f(e.neck, h, E + 66), u, 12)),
+      (e.head = f(f(e.neck, M(f(h, [0, 1, 0], 0.76)), E + 52), u, 22)),
       (e.drop = -Math.min(e.toeN[1], e.heelN[1], e.toeF[1], e.heelF[1])),
       e
     );
@@ -505,129 +499,145 @@ const athlete = (() => {
     }
     et(t, s.concat(l.reverse()), n);
   }
-  // Original cel portrait drawn in the head's local coordinates.
-  function portrait(ctx, centre, tilt, exertion, airflow) {
-    const ink = "#101933",
-      skin = "#ffcca1",
-      shadow = "#cc795f",
-      glow = "#ffebca";
+  // Brush shapes in head space. The two eyes turn and foreshorten independently.
+  function portrait(ctx, center, pose) {
+    const navy = "#001638",
+      paper = "#fbfdff",
+      mid = "#accdf1",
+      blue = "#006fcf";
+    const { turn, tilt, look, breath, fringe, dip } = pose;
+    const jaw = turn * 30,
+      line = 2.2;
     ctx.save();
-    ctx.translate(centre[0], centre[1]);
-    ctx.rotate((-tilt * Math.PI) / 180);
-    ctx.scale(centre[3] * 0.94, centre[3] * 0.94);
+    ctx.translate(center[0], center[1]);
+    ctx.rotate(tilt);
+    ctx.scale(center[3] * 0.95, center[3] * 0.95);
     ctx.lineJoin = "round";
     ctx.lineCap = "round";
-    const paint = (fill, d, line = null, width = 2.2) => {
-      const path = new Path2D(d);
+    function shape(data, fill, stroke, weight = line) {
+      const path = new Path2D(data);
       if (fill) {
         ctx.fillStyle = fill;
         ctx.fill(path);
       }
-      if (line) {
-        ctx.strokeStyle = line;
-        ctx.lineWidth = width;
+      if (stroke) {
+        ctx.lineWidth = weight;
+        ctx.strokeStyle = stroke;
         ctx.stroke(path);
       }
-    };
-    const stroke = (d, width = 1.5, color = ink) =>
-      paint(null, d, color, width);
-    const oval = (x, y, rx, ry, color) => {
-      ctx.fillStyle = color;
+    }
+    const brush = (d, w = 1.3, color = navy) => shape(d, null, color, w);
+    function dot(x, y, rx, ry, fill) {
       ctx.beginPath();
-      ctx.ellipse(x, y, rx, ry, 0, 0, Math.PI * 2);
+      ctx.ellipse(x, y, rx, ry, 0, 0, e);
+      ctx.fillStyle = fill;
       ctx.fill();
-    };
-    // Rear locks and the ends of a tied headband.
+    }
+    const hair =
+      "M-59 40 -78 28 -70 26 -91 5 -79 4 -97 -17 -78 -14 -101 -47 -76 -38 -87 -73 -55 -58 -53 -94 -31 -72 -18 -109 -7 -82 Q14 -109 42 -114 L26 -90 70 -103 51 -80 Q79 -84 93 -73 L71 -67 99 -50 74 -47 85 -19 68 -26 71 14 50 38Z";
     ctx.save();
-    ctx.rotate(airflow * 0.065);
-    paint(
-      "#133464",
-      "M-58 -12Q-103 -22 -139 6L-119 2 -127 10Q-83 -6 -48 12Z",
-      ink,
+    ctx.transform(1, 0, fringe, 1, 0, 0);
+    shape(hair, navy, "#b9f1ff", 4);
+    shape(
+      "M-95 -42L-65 -29 -76 -63 -52 -46 -50 -83 -31 -57 -17 -97 -11 -69 25 -103 11 -72 55 -94 39 -69 79 -74 50 -56 76 -49 45 -42 -23 -36 -48 -12Z",
+      "#10488b",
     );
-    paint(
-      "#72daff",
-      "M-52 -4Q-95 -10 -137 -34L-119 -15 -129 -15Q-104 -2 -49 9Z",
-      ink,
+    shape(
+      "M-53 -54L-50 -82 -43 -62 -42 -40ZM-25 -48L-18 -89 -15 -75ZM-8 -52L6 -78 28 -103 6 -66ZM29 -51L58 -75 73 -72Z",
+      "#53b8f2",
     );
     ctx.restore();
-    paint(
-      skin,
-      "M-53 -20 Q-38 -81 28 -61 Q64 -56 66 -25L61 1 76 19 66 23 64 39 54 64Q52 70 45 70L8 62 -24 43 -48 20Z",
-      ink,
+    // Side planes, ears and chin.
+    for (const side of [-1, 1]) {
+      ctx.save();
+      ctx.scale(side, 1);
+      ctx.translate(60, 7);
+      shape("M-7 -5 Q21 -27 17 -4 L10 17Q5 25 -7 25Z", mid, navy);
+      brush("M3 14L6 7 2 4Q8 -9 13 -6");
+      ctx.restore();
+    }
+    shape(
+      `M-63 -25Q-56 -71 12 -68Q58 -64 63 -27L58 21L${49 + jaw * 0.33} 47 Q${jaw + 14} 74 ${jaw + 4} 77 L${jaw - 6} 76 L${-47 + jaw * 0.47} 47 -59 29Z`,
+      paper,
+      navy,
       3,
     );
-    paint(
-      shadow,
-      "M-26 -20L60 -30 61 -16 39 -18 45 -11 16 -3 9 15 0 19 7 40 43 68 9 61 -34 35Z",
+    shape(
+      `M-61 -21L-39 -19 -40 6 -24 25 -30 29 -18 48 ${jaw} 75 ${-47 + jaw * 0.47} 46 -58 28Z`,
+      mid,
     );
-    paint(glow, "M60 5L74 18 61 19 54 14Z");
-    stroke("M61 23L55 21M40 58L47 59M21 21L15 24M24 23L19 27", 1.25, "#9a5145");
-    // Eye, foreshortened upper lid and angled brow.
-    paint("#ffffff", "M14 -8Q33 -12 53 -3Q54 14 38 15Q21 14 14 -8Z", ink, 1.7);
-    oval(41, 4, 8, 11, ink);
-    oval(42, 6, 5.7, 7.2, "#ad572e");
-    oval(43, 3, 3.3, 7, "#15172b");
-    oval(44, 10, 2.7, 1.9, "#ffc973");
-    oval(38, 0, 2.5, 2.6, "#fff");
-    paint(ink, "M6 -14Q26 -14 54 -5L56 -1Q33 -8 21 -6L24 4Z");
-    stroke("M16 -17L43 -11M30 17Q42 20 49 15M52 -13L57 -9", 1.25);
-    paint("#151629", "M6 -33Q18 -31 32 -22L59 -10 46 -11 20 -22Z");
-    // Open jaw at takeoff, clenched teeth through the strike.
+    shape(
+      "M-61 -24L-40 -46 52 -43 61 -24 45 -9 29 -18 2 -5 1 -22 -21 -9 -34 -14 -47 3Z",
+      "#bddaf3",
+    );
     ctx.save();
-    ctx.translate(56, 36);
-    ctx.rotate(-0.14);
-    ctx.scale(1, 0.65 + 0.78 * exertion);
-    paint("#621e2c", "M-24 3Q-14 -4 7 -4L3 12Q-11 6 -24 3Z", ink, 1.8);
-    paint("#fff", "M-20 2Q-10 -2 6 -3L4 1Q-7 0 -20 2");
-    paint("#f38c80", "M-8 6L2 6 2 10Z");
+    ctx.translate(0, dip);
+    for (const side of [-1, 1]) {
+      const far = side * turn;
+      ctx.save();
+      ctx.translate(turn * 15 + side * (30 - 4 * turn), -1 - 2 * far);
+      ctx.scale(side * (1 - 0.38 * far), 1);
+      shape("M-19 3 L-5 -3 17 -12 14 4 Q5 17 -12 11Z", "#fff", navy, 1.6);
+      const gaze = side * (turn * 6 + 3) - 3;
+      dot(gaze, 2 - look * 3, 7.1, 9, navy);
+      dot(gaze, 4 - look * 3, 5, 5, blue);
+      dot(gaze, 1 - look * 3, 3.35, 6, navy);
+      dot(gaze - 2 * side, -1 - look * 3, 1.9, 2.1, paper);
+      shape("M-20 4 Q-10 -6 22 -16L16 -11 18 -7 Q14 -10 -20 4Z", navy);
+      shape("M-25 0L-15 -9Q9 -25 22 -23L1 -14 -13 -4Z", navy);
+      brush("M-11 14L1 16M-2 21L2 19M6 21L11 17M-26 -8L-20 -4", 1.05);
+      ctx.restore();
+    }
+    ctx.translate(jaw, 0);
+    shape("M-4 8L4 24 0 29 -6 26Z", mid);
+    brush("M0 10L5 24 1 27 M-5 29L-9 26", 1.4);
+    ctx.translate(0, 41);
+    ctx.rotate(-0.1);
+    ctx.scale(1, 0.42 + breath * 0.78);
+    shape("M-20 4Q-5 -6 16 -2 L13 11 -9 10Z", navy, navy);
+    shape("M-16 3 Q-2 -3 14 -1L13 2 -10 5Z", paper);
+    shape("M-8 8Q5 4 12 7L11 9Z", "#74c6ff");
     ctx.restore();
-    paint(
-      ink,
-      "M-55 52L-80 58 -70 41 -94 43 -76 22 -99 16 -86 9 -109 -3 -76 -14 -101 -28 -78 -30 -92 -54 -58 -50 -63 -72 -41 -67Q-51 -82 -38 -100L-24 -84 -19 -110 -1 -89Q20 -111 42 -109L30 -96Q59 -100 88 -80L61 -80Q90 -70 92 -44L73 -52 85 -27 63 -34 68 -17 44 -31 48 -20 30 -26Q29 -5 15 5L13 -13 2 -8 -6 16 -15 8 -26 34 -35 28 -41 54 -53 41Z",
-      ink,
-      2.6,
+    // A few large tapered locks. Their tips lag the head on the takeoff.
+    ctx.save();
+    ctx.translate(turn * 4, 0);
+    ctx.transform(1, 0, fringe * 0.6, 1, 0, 0);
+    shape(
+      "M-73 -38L-69 4 -60 -7 -52 18 -44 -17 -40 -8 -29 -31 -21 -23 -8 -49 -6 -14 15 -41 19 -28 32 -55 49 -25 48 -38 65 -20 62 -46 74 -37 60 -63 24 -57 35 -79 2 -60 10 -71 -34 -54 -21 -77 -52 -47 -63 -53Z",
+      navy,
+      navy,
     );
-    paint(
-      "#29365b",
-      "M-90 -25Q-53 -20 -30 -43L-75 -48 -33 -50 -50 -65 -14 -55Q-36 -75 -34 -88L-7 -67 -13 -95 1 -79Q17 -101 31 -102L17 -86Q33 -96 69 -85L34 -80 64 -71Q40 -76 18 -65L30 -60Q-18 -67 -49 -24L-49 -37 -66 -21Z",
+    brush(
+      "M-49 6L-45 -21 M-16 -17L-10 -47 M29 -50L33 -40 M37 -48L57 -20 M-77 -57L-53 -43",
+      1.45,
     );
-    paint(
-      "#455b83",
-      "M-58 -43L-28 -50 -38 -40 -17 -51 -25 -42 -52 -32ZM-12 -64L-24 -76 0 -67 18 -82 8 -70 27 -73 9 -62Z",
+    ctx.restore();
+    shape(
+      "M-48 16 Q-54 31 -50 33Q-43 36 -48 16M45 27 Q41 36 45 36Q48 36 45 27Z",
+      "#eefaff",
+      "#3373a5",
+      0.85,
     );
-    paint("#006fcf", "M-79 -8Q-29 -21 4 -44L-8 -26 -12 -14 -67 9Z");
-    paint("#8ce6ff", "M-78 -6L-3 -36 -16 -28 -77 -2Z");
-    paint(skin, "M-8 12Q-31 -12 -40 5Q-41 21 -21 31Q-10 35 -7 26", ink, 2.4);
-    paint(shadow, "M-33 8Q-26 -1 -12 17L-22 16 -18 25Z");
-    stroke("M-34 11Q-33 1 -22 9L-14 17 -20 17 -16 22M-29 28L-35 40", 1.9);
-    stroke(
-      "M-89 -59Q-57 -42 -34 -54M37 -85Q81 -84 99 -56M65 -68L85 -48M-76 15L-96 33",
-      1.7,
-    );
-    stroke("M-68 -41L-55 -37M-20 -83L-12 -76M48 -85L67 -82", 2, "#93d6ff");
-    paint("#fff9", "M6 17Q9 32 4 32Q-2 30 6 17Z");
     ctx.restore();
   }
-
   const ct = {
     day: {
       ink: "#0b1934",
-      skin: "#ffcca1",
-      shirt: "#ffffff",
+      skin: "#fbfdff",
+      shirt: "#06275a",
       panel: "#0079d8",
-      sleeve: "#006fcf",
+      sleeve: "#072456",
       short: "#102955",
       sock: "#f8fbff",
       pad: "#142442",
       padHi: "#526896",
       shoe: "#ffffff",
       sole: "#0c204a",
-      num: "#002663",
-      toneI: "#e99470",
+      num: "#ffffff",
+      toneI: "#bdddfa",
       toneB: "#bdcfe6",
       toneS: "#254577",
-      rim: "#8cdfff",
+      rim: "#d8f6ff",
     },
   };
   const it = (_, color) => color;
@@ -1066,7 +1076,7 @@ const athlete = (() => {
             })(o, n, g, a.fold),
             r.rim &&
               !1 !== a.rim &&
-              gt(t, o, n, 0.8 * w, r.rim, E + 3, 0.55 * -w, 0.7 * -w),
+              gt(t, o, n, 1.65 * w, r.rim, E + 3, 1.05 * -w, 1.18 * -w),
             a.col === r.skin && gt(t, o, n, 1.75 * w, x, E + n),
             (t.fillStyle = a.col),
             t.fill(s),
@@ -1079,9 +1089,9 @@ const athlete = (() => {
                 o,
                 n,
                 a.col === r.skin
-                  ? "#dc8b68"
-                  : a.col === r.sleeve
-                    ? "#0050a8"
+                  ? "#c1dcf6"
+                  : a.col === r.sleeve || a.col === r.shirt
+                    ? "#051c44"
                     : "#becfe7",
                 a.t2,
               ),
@@ -1092,9 +1102,9 @@ const athlete = (() => {
               o,
               n,
               a.col === r.skin
-                ? "#b75c49"
-                : a.col === r.sleeve
-                  ? "#002c78"
+                ? "#78a3db"
+                : a.col === r.sleeve || a.col === r.shirt
+                  ? "#00132e"
                   : a.col === r.short
                     ? "#071937"
                     : "#839dc6",
@@ -1315,12 +1325,12 @@ const athlete = (() => {
         ut(s) > 0.14
           ? (h(),
             et(t, l.s, x),
-            (t.strokeStyle = r.shirt),
+            (t.strokeStyle = r.sock),
             (t.lineWidth = Math.max(1, 3.4 * F)),
             t.stroke(dt(l)),
             c(a.slice(5)),
             L(e))
-          : (c(a), L(e), h(), yt(t, l, 14, Math.max(1, 3.6 * F), r.shirt));
+          : (c(a), L(e), h(), yt(t, l, 14, Math.max(1, 4.2 * F), r.sock));
       },
       j = (e, o, a) => {
         const s = v["leg" + e],
@@ -1488,7 +1498,7 @@ const athlete = (() => {
             const c = ft(s.pad, 2);
             (D(c, 12, {
               col: r.pad,
-              lit: "#324671",
+              lit: "#153d74",
               t3: 0.7,
               t1: -2,
               hatch: !1,
@@ -1586,7 +1596,7 @@ const athlete = (() => {
                 );
             };
             for (const side of [0, 180]) {
-              const shade = "#3d66923b";
+              const shade = "#051333bb";
               patch(shade, [
                 [0.01, side + 21],
                 [0.12, side + 36],
@@ -1620,7 +1630,7 @@ const athlete = (() => {
               ]);
             }
             (tt(t, e, 0.5 * o, 270, "65", r.num, 74, 1.9),
-              tt(t, e, 0.46 * o, 90, "65", r.num, 76, 2.45),
+              tt(t, e, 0.46 * o, 90, "65", r.num, 88, 2.5),
               tt(t, e, 0.676 * o, 90, "AMEX", r.num, 25, 2.2));
           },
         }),
@@ -1659,17 +1669,22 @@ const athlete = (() => {
       },
       H = () => {
         D(v.torso.neck, 10, { col: r.skin, tone: r.toneI, t2: 0.48, t1: 0.04 });
-        portrait(t, N(n.head), s.head, s.mouth, y[0]);
       },
       O = [
         ["armF", n.EF],
         ["armN", n.EN],
-        ["head", n.head],
+        ["neck", n.head],
+        ["head", f(n.head, k.f, -175)],
         ["body", n.mid],
       ].map(([t, e]) => [t, p(u(e, k.p), k.f)]);
     O.sort((t, e) => e[1] - t[1]);
-    for (const [t] of O)
-      "armF" === t ? q("F") : "armN" === t ? q("N") : "head" === t ? H() : U();
+    for (const [part] of O) {
+      if (part === "armF") q("F");
+      else if (part === "armN") q("N");
+      else if (part === "neck") H();
+      else if (part === "head") portrait(t, N(n.head), l.face);
+      else U();
+    }
   }
   const Pt = {
       yaw: 0,
@@ -1711,440 +1726,568 @@ const athlete = (() => {
       (2 * e +
         (o - t) * a +
         (2 * t - 5 * e + 4 * o - n) * a * a +
-        (3 * e - t - 3 * o + n) * a * a * a),
-    It = [
-      [0, 30, 16, 12],
-      [0.1, 18, 38, -2],
-      [0.22, 0, 30, 2],
-      [0.34, -26, 18, -14],
-      [0.42, -40, 28, -45],
-      [0.5, -38, 60, -40],
-      [0.6, -16, 112, -22],
-      [0.72, 24, 128, -10],
-      [0.82, 58, 95, -6],
-      [0.92, 52, 42, 8],
-    ];
-  function Bt(t) {
-    t = ((t % 1) + 1) % 1;
-    const e = It.length;
-    let o = e - 1;
-    for (let n = 0; n < e; n++) {
-      const a = It[n][0],
-        s = n + 1 < e ? It[n + 1][0] : 1;
-      if (t >= a && t < s) {
-        o = n;
-        break;
+        (3 * e - t - 3 * o + n) * a * a * a);
+
+  // Shape-preserving cubic interpolation keeps a joint from snapping through
+  // its anatomical limits at the ends of a swing. Times are scroll fractions.
+  function spline(keys, t) {
+    const last = keys.length - 1;
+    if (t <= keys[0][0]) return keys[0].slice(1);
+    if (t >= keys[last][0]) return keys[last].slice(1);
+    const i = keys.findIndex((k) => k[0] > t) - 1;
+    const width = keys[i + 1][0] - keys[i][0],
+      v = (t - keys[i][0]) / width;
+    return keys[i].slice(1).map((value, j) => {
+      const slope = (k) =>
+        (keys[k + 1][j + 1] - keys[k][j + 1]) / (keys[k + 1][0] - keys[k][0]);
+      function tangent(k) {
+        if (!k) return slope(0);
+        if (k === last) return slope(k - 1);
+        const b = slope(k - 1),
+          d = slope(k);
+        return b * d <= 0 ? 0 : (2 * b * d) / (b + d);
       }
-    }
-    const n = It[o][0],
-      a = (t - n) / ((o + 1 < e ? It[o + 1][0] : 1) - n),
-      s = (t) => It[(t + e) % e];
-    return [1, 2, 3].map((t) =>
-      Ct(s(o - 1)[t], s(o)[t], s(o + 1)[t], s(o + 2)[t], a),
-    );
-  }
-  function Wt(t) {
-    const [o, n, a] = Bt(t),
-      [s, l, c] = Bt(t + 0.5),
-      r = e * (t - 0.42),
-      h = Math.cos(r);
-    return At({
-      lean: 22 + 2.4 * Math.cos(2 * r),
-      arch: -3,
-      tw: 0.42 * h,
-      htw: -0.45 * h,
-      head: 4,
-      aN: -11 + 62 * h,
-      eN: 91 + 18 * h,
-      wN: 6,
-      aF: -11 - 62 * h,
-      eF: 91 - 18 * h,
-      wF: 6,
-      abN: 13,
-      abF: 13,
-      fbN: -10,
-      fbF: -10,
-      hN: o,
-      kN: n,
-      fN: -Math.min(26, Math.max(-65, o - n)) + a * 0.48,
-      hF: s,
-      kF: l,
-      fF: -Math.min(26, Math.max(-65, s - l)) + c * 0.48,
-      air: 18 * Math.pow(Math.max(0, Math.cos(e * (2 * t - 0.92))), 2),
-      mouth: 0.4,
-      openN: 0.3,
-      openF: 0.3,
+      return (
+        a(value, keys[i + 1][j + 1], l(v)) +
+        width * v * (1 - v) * ((1 - v) * tangent(i) - v * tangent(i + 1))
+      );
     });
   }
-  const Rt = At({
-      lean: 20,
-      arch: 4,
-      tw: 0.15,
-      htw: 0.08,
-      head: 6,
-      aN: -8,
-      eN: 30,
-      aF: 14,
-      eF: 36,
-      hN: 34,
-      kN: 50,
-      fN: 8,
-      hF: -6,
-      kF: 30,
-      fF: -10,
-      openN: 0.5,
-      openF: 0.5,
-      mouth: 0.1,
-    }),
-    Dt = At({
-      lean: 26,
-      arch: 4,
-      tw: -0.3,
-      htw: 0.15,
-      head: 10,
-      aN: -88,
-      eN: 6,
-      aF: -82,
-      eF: 10,
-      rollN: 0,
-      rollF: 0,
-      hN: 46,
-      kN: 44,
-      fN: 6,
-      hF: -30,
-      kF: 14,
-      fF: -36,
-      mouth: 0.4,
-      openN: 0.8,
-      openF: 0.8,
-    }),
-    Jt = At({
-      lean: 30,
-      arch: 4,
-      tw: -0.2,
-      htw: 0.1,
-      head: 18,
-      aN: -66,
-      eN: 10,
-      aF: -62,
-      eF: 12,
-      rollN: 0,
-      rollF: 0,
-      hN: 34,
-      kN: 70,
-      fN: 0,
-      hF: 8,
-      kF: 84,
-      fF: -22,
-      mouth: 0.4,
-      openN: 0.8,
-      openF: 0.8,
-    }),
-    Lt = At({
-      lean: 30,
-      arch: 8,
-      tw: -0.1,
-      htw: 0,
-      head: 36,
-      aN: -60,
-      eN: 14,
-      aF: -52,
-      eF: 16,
-      abN: 14,
-      abF: 14,
-      rollN: 0,
-      rollF: 0,
-      hN: 88,
-      kN: 119,
-      fN: 31,
-      hF: 72,
-      kF: 100,
-      fF: 28,
-      lbN: 7,
-      lbF: 7,
-      mouth: 0.5,
-      openN: 0.9,
-      openF: 0.9,
-    }),
-    qt = At({
-      lean: 10,
+  // Ankle path relative to a moving pelvis. Each leg carries the weight
+  // for 30% of the gait cycle, then folds back and drives the knee forward.
+  const stride = [
+    [0, 166, 0, 6],
+    [0.095, 46, 0, 0],
+    [0.2, -86, 0, 0],
+    [0.3, -212, 0, -31],
+    [0.42, -335, 63, -64],
+    [0.555, -314, 205, -85],
+    [0.65, -139, 275, -69],
+    [0.76, 64, 192, -48],
+    [0.87, 213, 100, -26],
+    [0.946, 223, 36, 3],
+    [1, 166, 0, 6],
+  ];
+  function running(phase) {
+    const beat = e * phase,
+      swing = Math.cos(beat - e * 0.385);
+    const hip = 488 - 24 * Math.cos(2 * (beat - e * 0.135));
+    const pose = At({
+      lean: 21 + 2.4 * Math.cos(2 * beat),
       arch: -4,
-      tw: 0.1,
-      head: 42,
-      aN: 112,
-      eN: 38,
-      aF: 112,
-      eF: 18,
-      rollN: 0,
-      rollF: 0,
-      hN: 6,
-      kN: 12,
-      fN: -46,
-      hF: 0,
-      kF: 10,
-      fF: -50,
-      mouth: 0.8,
-      openN: 0.9,
-      openF: 0.9,
-    }),
-    jt = At({
-      yaw: 20,
-      lean: -2,
-      arch: -12,
-      tw: -0.5,
-      htw: 0.1,
-      head: 42,
-      aN: 236,
-      eN: -62,
-      aF: 134,
-      eF: 6,
-      rollN: 0,
-      rollF: 0,
-      hN: 14,
-      kN: 64,
-      fN: -42,
-      hF: -4,
-      kF: 82,
-      fF: -44,
-      air: 300,
-      mouth: 0.8,
-      openN: 0.9,
-      openF: 1,
-    }),
-    zt = At({
-      yaw: 56,
-      lean: -6,
-      arch: -22,
-      tw: -0.95,
-      htw: 0.3,
-      head: 21,
-      hy: -8,
-      aN: 249,
-      eN: -102,
-      wN: -14,
-      abN: 24,
-      fbN: 10,
-      aF: 134,
-      eF: 6,
-      wF: 8,
-      abF: 6,
-      fbF: 0,
-      rollN: 24,
-      rollF: -50,
-      hN: 22,
-      kN: 108,
-      fN: -46,
-      hF: 42,
-      kF: 104,
-      fF: -46,
-      air: 430,
-      mouth: 0.8,
-      openN: 1,
-      openF: 1,
-    }),
-    Ut = Object.assign({}, zt, { air: 438, lean: -8, arch: -24 }),
-    Ht = Object.assign({}, zt, {
-      air: 436,
-      lean: -14,
-      arch: -28,
-      aN: 274,
-      eN: -100,
-      tw: -1.05,
-      head: 29,
-      aF: 112,
-    }),
-    Ot = At({
-      yaw: 18,
-      lean: 6,
-      arch: 4,
-      tw: 0.8,
-      htw: -0.3,
-      head: 38,
-      hy: -4,
-      aN: 170,
-      eN: 0,
-      wN: 8,
-      abN: 6,
-      fbN: 0,
-      rollN: 0,
-      aF: 44,
-      eF: 112,
-      abF: 18,
-      fbF: -22,
-      rollF: -40,
-      hN: 6,
-      kN: 18,
-      fN: -20,
-      hF: -10,
-      kF: 43,
-      fF: 6,
-      air: 430,
-      mouth: 1,
-      openN: 1,
-      openF: 0.9,
-    }),
-    $t = At({
-      yaw: 6,
-      lean: 28,
-      arch: 8,
-      tw: 0.75,
-      htw: -0.2,
-      head: -12,
-      aN: 74,
-      eN: 6,
-      wN: 26,
-      abN: 8,
-      fbN: -6,
-      rollN: 80,
-      aF: -6,
-      eF: 96,
-      rollF: -40,
-      hN: 16,
-      kN: 22,
-      fN: -40,
-      hF: 10,
-      kF: 26,
-      fF: -42,
-      air: 300,
-      mouth: 0.8,
-      openN: 1,
-      openF: 0.7,
-    }),
-    Kt = At({
-      lean: 40,
-      arch: 8,
-      tw: 0.2,
-      head: 6,
-      aN: 34,
-      eN: 18,
-      aF: 8,
-      eF: 44,
-      rollN: 60,
-      rollF: -60,
-      hN: 72,
-      kN: 92,
-      fN: 4,
-      hF: 62,
-      kF: 90,
-      fF: 4,
-      lbN: 8,
-      lbF: 8,
-      air: 0,
-      mouth: 0.5,
-      openN: 0.8,
-      openF: 0.8,
-    }),
-    _t = Object.assign({}, Ot, { air: 424, lean: 9, arch: 6 }),
-    Qt = {
-      hero: 42,
-      run: 338,
-      stride: 355,
-      pen: 368,
-      crouch: 385,
-      launch: 410,
-      rise: 442,
-      cock: 475,
-      hold: 616,
-      wind: 640,
-      contact: 752,
-      fb: 764,
-      fc: 776,
-      comp: 880,
-      fol: 930,
-      s5: 950,
-      land: 1016,
-      sw0: 350,
-      sw1: 470,
-      wipe: 1022,
-      floor: 1029,
-      hit: 1088,
-      full: 1162,
-      card: 1172,
-    },
-    Ie = [
-      [Qt.run, Wt(2.85)],
-      [Qt.stride, Dt],
-      [Qt.pen, Jt],
-      [Qt.crouch, Lt],
-      [Qt.launch, qt],
-      [Qt.rise, jt],
-      [Qt.cock, zt, 1],
-      [Qt.hold, Ut, 1],
-      [Qt.wind, Ht, 1],
-      [Qt.contact, Ot, 1],
-      [Qt.comp, _t, 1],
-      [Qt.fol, $t],
-      [Qt.land, Kt],
-    ];
-  function Be(t) {
-    if (t <= Qt.hero) return Rt;
-    if (t < Qt.run) {
-      const e = s(Qt.hero, Qt.run, t);
-      return ((t, e, o) => {
-        const n = {};
-        for (const s of St) n[s] = a(t[s], e[s], o);
-        return n;
-      })(Rt, Wt(0.85 + 2 * Math.pow(e, 1.18)), c(0, 0.16, e));
+      tw: 0.64 * swing,
+      htw: -0.52 * swing,
+      head: 5,
+      openN: 0.21,
+      openF: 0.21,
+      rollN: 49,
+      rollF: -49,
+      lbN: 2,
+      lbF: 2,
+    });
+    for (const side of ["N", "F"]) {
+      const dir = side === "N" ? 1 : -1;
+      const [ahead, height, pitch] = spline(
+        stride,
+        (phase + (dir === 1 ? 0 : 0.5)) % 1,
+      );
+      const ankle =
+        height +
+        50 * Math.cos(pitch * o) +
+        Math.max(46 * Math.sin(pitch * o), -102 * Math.sin(pitch * o));
+      const drop = hip - ankle;
+      const distance = Math.min(S + A - 1, Math.hypot(ahead, drop));
+      const knee = Math.acos(
+        n((distance * distance - S * S - A * A) / (2 * S * A), -1, 1),
+      );
+      const thigh =
+        Math.atan2(ahead, drop) +
+        Math.atan2(A * Math.sin(knee), S + A * Math.cos(knee));
+      pose["h" + side] = thigh / o;
+      pose["k" + side] = knee / o;
+      pose["f" + side] = pitch - (thigh - knee) / o;
+      pose["a" + side] = -9 + dir * 55 * swing;
+      pose["e" + side] = 94 + dir * 14 * Math.cos(beat - e * 0.43);
+      pose["ab" + side] = 14 - dir * 4 * swing;
+      pose["fb" + side] = -16 - dir * 12 * swing;
     }
-    if (t >= Qt.land) return Kt;
-    let e = 0;
-    for (; e < Ie.length - 2 && t >= Ie[e + 1][0];) e++;
-    const o = Ie[e],
-      n = Ie[e + 1],
-      l = o[2] ? o : Ie[Math.max(0, e - 1)],
-      r = n[2] ? n : Ie[Math.min(Ie.length - 1, e + 2)];
-    let h = s(o[0], n[0], t);
-    n[1] === Ot && (h = Math.pow(h, 1.7));
-    const i = {};
-    for (const t of St) i[t] = Ct(l[1][t], o[1][t], n[1][t], r[1][t], h);
-    return i;
+    return {
+      pose,
+      hip,
+      sway: Math.sin(beat + 0.55) * 21,
+      roll: Math.sin(beat - 0.1) * 0.064,
+    };
   }
-  // Project the joint positions into CSS pixels. The upward offset compensates
-  // for bending the knees in midair so the hips keep moving along the jump arc.
-  function pose(frame, x, ground, scale, angle) {
-    const angles = Be(frame);
+  // The final two steps load the knees, draw both arms back and then
+  // extend the hips. The torso unwinds before the elbow and wrist do.
+  const plant = running(3.0);
+  const poses = [
+    [0.32, plant.pose],
+    [
+      0.348,
+      At({
+        lean: 24,
+        arch: 1,
+        tw: -0.38,
+        htw: 0.3,
+        head: 14,
+        aN: -79,
+        eN: 34,
+        aF: -33,
+        eF: 62,
+        hN: 42,
+        kN: 40,
+        fN: 1,
+        hF: -18,
+        kF: 55,
+        fF: 25,
+      }),
+    ],
+    [
+      0.379,
+      At({
+        lean: 30,
+        arch: 2,
+        tw: -0.23,
+        head: 21,
+        aN: -104,
+        eN: 14,
+        aF: -91,
+        eF: 9,
+        abN: 28,
+        abF: 23,
+        hN: 50,
+        kN: 83,
+        fN: 30,
+        hF: 39,
+        kF: 81,
+        fF: 22,
+        openN: 0.92,
+        openF: 0.91,
+      }),
+    ],
+    [
+      0.411,
+      At({
+        lean: 32,
+        arch: 2,
+        tw: -0.22,
+        head: 30,
+        aN: -80,
+        eN: 12,
+        aF: -71,
+        eF: 11,
+        abN: 31,
+        abF: 29,
+        hN: 76,
+        kN: 114,
+        fN: 38,
+        hF: 64,
+        kF: 108,
+        fF: 44,
+        lbN: 10,
+        lbF: 9,
+        openN: 0.95,
+        openF: 0.95,
+      }),
+    ],
+    [
+      0.431,
+      At({
+        lean: 20,
+        arch: -3,
+        tw: -0.12,
+        head: 30,
+        aN: 4,
+        eN: 19,
+        aF: 21,
+        eF: 17,
+        abN: 36,
+        fbN: 29,
+        abF: 24,
+        hN: 54,
+        kN: 88,
+        fN: 32,
+        hF: 45,
+        kF: 86,
+        fF: 35,
+        openN: 0.92,
+        openF: 0.92,
+      }),
+    ],
+    [
+      0.453,
+      At({
+        lean: 8,
+        arch: -8,
+        tw: -0.15,
+        head: 36,
+        aN: 112,
+        eN: 26,
+        abN: 49,
+        fbN: 40,
+        aF: 123,
+        eF: 15,
+        abF: 22,
+        fbF: 15,
+        hN: 6,
+        kN: 13,
+        fN: -25,
+        hF: 0,
+        kF: 17,
+        fF: -28,
+        openN: 0.95,
+        openF: 1,
+      }),
+    ],
+    [
+      0.489,
+      At({
+        yaw: 11,
+        lean: 0,
+        arch: -14,
+        tw: -0.42,
+        head: 41,
+        aN: 171,
+        eN: -6,
+        abN: 38,
+        fbN: 11,
+        aF: 149,
+        eF: 9,
+        abF: 17,
+        fbF: 10,
+        hN: -9,
+        kN: 43,
+        fN: -15,
+        hF: 18,
+        kF: 65,
+        fF: -20,
+        openN: 1,
+        openF: 1,
+      }),
+    ],
+    [
+      0.544,
+      At({
+        yaw: 27,
+        lean: -9,
+        arch: -12,
+        tw: -0.91,
+        htw: 0.32,
+        head: 30,
+        aN: 243,
+        eN: -106,
+        wN: 2,
+        abN: 36,
+        fbN: 24,
+        rollN: 27,
+        aF: 128,
+        eF: 14,
+        abF: 18,
+        fbF: 3,
+        rollF: -31,
+        hN: 7,
+        kN: 101,
+        fN: -6,
+        hF: 36,
+        kF: 99,
+        fF: -25,
+        openN: 1,
+        openF: 1,
+      }),
+    ],
+    [
+      0.602,
+      At({
+        yaw: 29,
+        lean: -10,
+        arch: -14,
+        tw: -1.06,
+        htw: 0.43,
+        head: 26,
+        aN: 265,
+        eN: -102,
+        wN: -11,
+        abN: 29,
+        fbN: 19,
+        rollN: 18,
+        aF: 77,
+        eF: 22,
+        abF: 23,
+        fbF: -3,
+        rollF: -22,
+        hN: 10,
+        kN: 107,
+        fN: 5,
+        hF: 43,
+        kF: 99,
+        fF: -18,
+        openN: 1,
+        openF: 1,
+      }),
+    ],
+    [
+      0.624,
+      At({
+        yaw: 17,
+        lean: -5,
+        arch: -15,
+        tw: -0.45,
+        head: 36,
+        aN: 213,
+        eN: -44,
+        abN: 31,
+        fbN: 5,
+        aF: 62,
+        eF: 36,
+        abF: 27,
+        fbF: -12,
+        hN: 7,
+        kN: 75,
+        fN: 0,
+        hF: 32,
+        kF: 77,
+        fF: -19,
+        openN: 1,
+        openF: 0.86,
+      }),
+    ],
+    [
+      0.65,
+      At({
+        yaw: 5,
+        lean: 13,
+        arch: -2,
+        tw: 0.88,
+        htw: -0.22,
+        head: 36,
+        aN: 145,
+        eN: 3,
+        wN: 16,
+        abN: 20,
+        fbN: 10,
+        rollN: 12,
+        aF: 22,
+        eF: 84,
+        abF: 29,
+        fbF: -22,
+        hN: 28,
+        kN: 59,
+        fN: -18,
+        hF: -11,
+        kF: 63,
+        fF: -16,
+        lbN: 9,
+        lbF: 6,
+        openN: 1,
+        openF: 0.62,
+      }),
+    ],
+    [
+      0.685,
+      At({
+        yaw: 0,
+        lean: 24,
+        arch: 11,
+        tw: 0.94,
+        htw: -0.38,
+        head: -6,
+        aN: 72,
+        eN: 12,
+        wN: 30,
+        abN: -2,
+        fbN: -17,
+        rollN: 73,
+        aF: -27,
+        eF: 78,
+        abF: 28,
+        fbF: -12,
+        hN: 34,
+        kN: 38,
+        fN: -26,
+        hF: -17,
+        kF: 39,
+        fF: -4,
+        openN: 0.95,
+        openF: 0.66,
+      }),
+    ],
+    [
+      0.73,
+      At({
+        lean: 23,
+        arch: 7,
+        tw: 0.54,
+        htw: -0.12,
+        head: -11,
+        aN: 9,
+        eN: 29,
+        abN: -14,
+        fbN: -24,
+        aF: -21,
+        eF: 48,
+        abF: 29,
+        hN: 19,
+        kN: 28,
+        fN: -18,
+        hF: 2,
+        kF: 24,
+        fF: -23,
+        openN: 0.86,
+        openF: 0.74,
+      }),
+    ],
+    [
+      0.777,
+      At({
+        lean: 43,
+        arch: 8,
+        tw: 0.21,
+        head: -4,
+        aN: -16,
+        eN: 27,
+        abN: 29,
+        aF: 12,
+        eF: 33,
+        abF: 22,
+        hN: 84,
+        kN: 113,
+        fN: 29,
+        hF: 71,
+        kF: 107,
+        fF: 36,
+        lbN: 15,
+        lbF: 15,
+        openN: 0.81,
+        openF: 0.73,
+      }),
+    ],
+    [
+      0.88,
+      At({
+        lean: 24,
+        arch: 3,
+        head: 9,
+        aN: -11,
+        eN: 28,
+        aF: 14,
+        eF: 43,
+        hN: 46,
+        kN: 67,
+        fN: 21,
+        hF: 39,
+        kF: 61,
+        fF: 22,
+        lbN: 10,
+        lbF: 10,
+        openN: 0.5,
+        openF: 0.47,
+      }),
+    ],
+  ];
+  const controls = poses.map(([time, pose]) => [
+    time,
+    ...St.map((name) => pose[name]),
+  ]);
+  function pose(pct, x, ground, scale, angle, pitch) {
+    const phase = 1.1 + 1.9 * (0.76 * (pct / 0.32) + 0.24 * (pct / 0.32) ** 2);
+    const gait = running(Math.min(3, phase));
+    const angles =
+      pct <= 0.32
+        ? gait.pose
+        : Object.fromEntries(
+            spline(controls, pct).map((value, i) => [St[i], value]),
+          );
     const joints = j(angles);
-    // Ease from the planted feet to a ballistic arc. Knee flexion no longer pulls the hips down in flight.
-    const takeoff = s(410, 475, frame),
-      fall = s(880, 1016, frame);
-    const altitude = 625 + 504 * (1 - (1 - takeoff) ** 2) - 665 * fall ** 1.7;
-    const lift =
-      (altitude - joints.drop - angles.air) *
-      c(401, 435, frame) *
-      (1 - c(978, 1016, frame));
-    const body = H(joints, [0, joints.drop + angles.air + lift, 0], angles.yaw);
-    v([0, lift, 0], angle, 0, 5600, scale, x, ground - lift * scale);
-    const hand = N(body.tipN),
-      hip = N(body.P),
+    const plantWeight = c(0.32, 0.375, pct);
+    // Preserve the centre of mass through take-off and the knee tuck.
+    const floor = a(gait.hip, joints.drop, plantWeight);
+    const ascent = s(0.453, 0.58, pct),
+      descent = s(0.587, 0.748, pct);
+    const height =
+      597 + 502 * (2 * ascent - ascent * ascent) - 544 * descent * descent;
+    const elevation = a(
+      floor,
+      height,
+      c(0.446, 0.464, pct) * (1 - c(0.721, 0.754, pct)),
+    );
+    const lateral =
+      (1 - plantWeight) * gait.sway -
+      40 * Math.sin(c(0.443, 0.681, pct) * Math.PI);
+    const body = H(joints, [0, elevation, lateral], angles.yaw);
+    v(
+      [0, 490, 0],
+      angle,
+      pitch,
+      3900,
+      scale,
+      x,
+      ground - 490 * scale * Math.cos(pitch * o),
+    );
+    const hip = N(body.P),
+      head = N(body.head),
+      hand = N(body.tipN),
       wrist = N(body.WN);
-    const palm = [a(wrist[0], hand[0], 0.61), a(wrist[1], hand[1], 0.61)];
-    const light = M([0.72, 0.81, 0.62]);
-    const wind = [
-      -0.94 * (1 - c(338, 385, frame)),
-      -0.66 * c(385, 415, frame) * (1 - c(438, 490, frame)),
-      0.08,
-    ];
+    const palm = [a(wrist[0], hand[0], 0.62), a(wrist[1], hand[1], 0.62)];
+    const face = {
+      turn:
+        0.08 +
+        0.67 * c(0.244, 0.409, pct) -
+        0.49 * c(0.455, 0.55, pct) -
+        0.39 * c(0.611, 0.65, pct) +
+        0.51 * c(0.65, 0.744, pct),
+      tilt:
+        -0.03 +
+        (1 - plantWeight) * gait.roll -
+        0.335 * c(0.31, 0.424, pct) +
+        0.18 * c(0.433, 0.55, pct) -
+        0.134 * c(0.582, 0.631, pct) +
+        0.426 * c(0.631, 0.65, pct) -
+        0.037 * c(0.65, 0.74, pct),
+      dip:
+        14 * c(4, 60, pitch) -
+        7 * c(0.3, 0.423, pct) -
+        3 * c(0.575, 0.646, pct) +
+        16 * c(0.655, 0.737, pct),
+      look: 0.16 + 0.8 * c(0.285, 0.415, pct) - 1.46 * c(0.65, 0.731, pct),
+      breath:
+        0.13 +
+        0.15 * Math.sin(phase * e) * (1 - plantWeight) +
+        0.48 * c(0.328, 0.42, pct) +
+        0.38 * c(0.575, 0.646, pct) -
+        0.76 * c(0.665, 0.788, pct),
+      fringe:
+        0.05 * Math.sin(phase * e) * (1 - plantWeight) +
+        0.12 * c(0.342, 0.425, pct) -
+        0.27 * c(0.45, 0.54, pct) +
+        0.23 * c(0.648, 0.727, pct),
+    };
     function render(ctx) {
       ctx.save();
       Tt(ctx, body, angles, {
         pal: ct.day,
         k: hip[3],
-        L: light,
-        R: M([-0.62, 0.5, -0.6]),
-        wind,
-        seed: Math.floor(frame / 7),
+        L: M([0.63, 0.8, 0.55]),
+        face,
+        wind: [
+          -0.81 * (1 - plantWeight),
+          -0.71 * c(0.407, 0.457, pct) * (1 - c(0.49, 0.55, pct)),
+          0.08,
+        ],
+        seed: 0,
       });
       ctx.restore();
     }
     return {
       render,
-      palm,
+      head,
       hip,
-      head: N(body.head),
+      palm,
       wrist,
       guide: N(body.tipF),
-      heel: N(body.heelN),
+      feet: [N(body.toeN), N(body.toeF)],
+      phase,
     };
   }
-  return { pose };
+  return { pose, spline };
 })();
