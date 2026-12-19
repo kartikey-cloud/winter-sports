@@ -14,10 +14,10 @@
   box-sizing: border-box;
 }
 :root {
-  --blue: #103fde;
-  --paper: #fffdf2;
+  --blue: #006fcf;
+  --paper: #ffffff;
   --gold: #ffdf27;
-  --ink: #081b50;
+  --ink: #002663;
   --pad: 5vw;
 }
 body,
@@ -73,8 +73,8 @@ svg {
   grid-template-rows: auto 1fr auto;
   padding: 0 var(--pad);
   background:
-    radial-gradient(ellipse at 65% 37%, #225fff, transparent 60%),
-    linear-gradient(130deg, #174bfd, #082ac1);
+    radial-gradient(ellipse at 65% 37%, #1685e8, transparent 60%),
+    linear-gradient(130deg, #006fcf, #001f62);
 }
 header,
 .base {
@@ -90,10 +90,33 @@ header {
   letter-spacing: -0.055em;
   gap: 9px;
 }
-.brand svg {
-  width: 2em;
-  height: 1.55em;
+.amex {
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  font:
+    900 clamp(12px, 1.14vw, 22px)/1 "Arial Black",
+    Arial,
+    sans-serif;
+  color: #fff;
+  letter-spacing: -0.07em;
+  width: 3.38em;
+  aspect-ratio: 1;
+  background: #006fcf;
+  border: 1.4px solid white;
+  -webkit-text-stroke: 0.028em white;
 }
+.brand {
+  gap: 12px;
+}
+#share {
+  color: #002663;
+}
+
+footer {
+  background: #002663;
+}
+
 nav {
   position: absolute;
   left: 50%;
@@ -108,7 +131,7 @@ footer a {
 .map,
 #copy {
   padding: 13px 22px;
-  border-radius: 60px;
+  border-radius: 6px;
   background: var(--paper);
   color: var(--ink);
 }
@@ -146,10 +169,10 @@ h1 span {
   position: absolute;
   left: 12%;
   top: 89%;
-  -webkit-text-stroke: 0.055em #1435ba;
+  -webkit-text-stroke: 0.055em #00347b;
   paint-order: stroke fill;
   transform: rotate(-9deg) skewX(-4deg);
-  text-shadow: 0 0.035em #1435ba;
+  text-shadow: 0 0.035em #00347b;
 }
 .art {
   position: absolute;
@@ -250,7 +273,7 @@ h3 {
 }
 dt {
   margin: 28px 0 8px;
-  border-top: 1px solid #081b5040;
+  border-top: 1px solid #00266340;
   padding-top: 24px;
 }
 dd {
@@ -471,8 +494,8 @@ html.active {
 }
 .stage {
   background:
-    radial-gradient(ellipse at 65% 37%, #225fff, transparent 60%),
-    linear-gradient(130deg, #174bfd, #082ac1);
+    radial-gradient(ellipse at 65% 37%, #1685e8, transparent 60%),
+    linear-gradient(130deg, #006fcf, #001f62);
 }
 .active .stage {
   overflow: clip;
@@ -500,7 +523,7 @@ html.active {
   text-align: center;
   font: 400 min(31vw, 55svh)/1 Anton;
   letter-spacing: -0.025em;
-  color: #fffdf231;
+  color: #ffffff31;
   -webkit-text-stroke: 1.4px #d8eaff88;
 }
 .tracker {
@@ -650,5 +673,21 @@ html.active {
     width: 34px;
     height: 34px;
     padding: 7px;
+  }
+}
+
+.active .skip.during-hit {
+  top: 2svh;
+  bottom: auto;
+  padding: 10px 14px;
+  border-radius: 5px;
+  background: #002663a8;
+}
+@media (max-width: 360px) {
+  .amex {
+    font-size: 10px;
+  }
+  #share {
+    padding: 9px 11px;
   }
 }

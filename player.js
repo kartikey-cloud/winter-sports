@@ -103,13 +103,13 @@ const athlete = (() => {
     ];
   }
   const b = (t) => M(u(k.p, t)),
-    x = 300,
+    x = 324,
     E = 44,
     T = 172,
     P = 154,
     S = 256,
     A = 250,
-    C = 104,
+    C = 112,
     I = 58,
     B = [
       [0, 50, 54, 0],
@@ -125,8 +125,8 @@ const athlete = (() => {
       [1, 15, 17, 0],
     ],
     R = [
-      [0, 33, 33, 0],
-      [0.3, 32, 31, 0],
+      [0, 37, 38, 0],
+      [0.3, 36, 36, 0],
       [0.8, 26, 26, 0],
       [1, 25, 25, 0],
     ],
@@ -452,7 +452,7 @@ const athlete = (() => {
         f[0],
         f[1],
       ),
-      (t.font = `700 ${c}px Manrope,"Arial Narrow",sans-serif`),
+      (t.font = `400 ${c}px Anton,Impact,sans-serif`),
       (t.textAlign = "center"),
       (t.textBaseline = "middle"),
       (t.fillStyle = l),
@@ -505,236 +505,132 @@ const athlete = (() => {
     }
     et(t, s.concat(l.reverse()), n);
   }
-  const at = (() => {
-      const t = 14,
-        n = 78,
-        s = (t, e, o) => [t, e, o],
-        l = [];
-      for (const o of [-0.35, 0, 0.4, 0.8, 1.2])
-        for (let a = 0; a < 12; a++) {
-          const c = (a / 12) * e,
-            r = Math.cos(o);
-          l.push(
-            s(
-              74 * r * Math.cos(c) - 4,
-              t + n * Math.sin(o),
-              64 * r * Math.sin(c),
-            ),
-          );
-        }
-      l.push(s(-4, 92, 0));
-      const c = [
-          [58, -30, 0],
-          [52, -30, 26],
-          [52, -30, -26],
-          [12, -38, 50],
-          [12, -38, -50],
-          [-24, -30, 44],
-          [-24, -30, -44],
-          [52, -52, 0],
-          [46, -52, 20],
-          [46, -52, -20],
-          [16, -54, 34],
-          [16, -54, -34],
-          [42, -66, 0],
-          [34, -68, 12],
-          [34, -68, -12],
-          [72, -14, 0],
-        ].map((t) => s(t[0], t[1], t[2])),
-        r = [
-          [0, 58],
-          [30, 56],
-          [60, 46],
-          [85, 34],
-          [100, 28],
-          [120, -2],
-          [150, -36],
-          [180, -46],
-        ],
-        h = (t) => {
-          t = Math.abs(t);
-          for (let e = 1; e < r.length; e++)
-            if (t <= r[e][0]) {
-              const o = (t - r[e - 1][0]) / (r[e][0] - r[e - 1][0]);
-              return a(r[e - 1][1], r[e][1], o);
-            }
-          return -46;
-        },
-        i = [];
-      for (let e = -180; e < 180; e += 15) {
-        const l = h(e),
-          c = e * o;
-        for (let e = 0; e < 4; e++) {
-          const o = a(l, 88.88, e / 3),
-            r = 1.13 * Math.sqrt(Math.max(0, 1 - Math.pow((o - t) / n, 2)));
-          i.push(s(74 * r * Math.cos(c) - 4, o + 3 * e, 64 * r * Math.sin(c)));
-        }
+  // Original cel portrait drawn in the head's local coordinates.
+  function portrait(ctx, centre, tilt, exertion, airflow) {
+    const ink = "#101933",
+      skin = "#ffcca1",
+      shadow = "#cc795f",
+      glow = "#ffebca";
+    ctx.save();
+    ctx.translate(centre[0], centre[1]);
+    ctx.rotate((-tilt * Math.PI) / 180);
+    ctx.scale(centre[3] * 0.94, centre[3] * 0.94);
+    ctx.lineJoin = "round";
+    ctx.lineCap = "round";
+    const paint = (fill, d, line = null, width = 2.2) => {
+      const path = new Path2D(d);
+      if (fill) {
+        ctx.fillStyle = fill;
+        ctx.fill(path);
       }
-      i.push(s(-4, t + 1.14 * n, 0));
-      const f = [],
-        u = (e, a, s, l, c) => {
-          const r = e * o,
-            h = a * o,
-            i = Math.cos(h),
-            u = [i * Math.cos(r), Math.sin(h), i * Math.sin(r)];
-          f.push({
-            b: [74 * u[0] * 1.04 - 4, t + n * u[1] * 1.04, 64 * u[2] * 1.04],
-            n: u,
-            L: s,
-            w: l,
-            sw: c,
-          });
-        };
-      ([
-        [-150, 68, 54, 26],
-        [-105, 76, 44, 26],
-        [-55, 80, 36, 24],
-        [0, 74, 34, 24],
-        [55, 78, 38, 24],
-        [115, 72, 48, 26],
-        [165, 64, 58, 24],
-      ].forEach(([t, e, o, n]) => u(t, e, o, n, [-0.62, 0.2, 0])),
-        [
-          [-178, 38, 52, 26],
-          [-150, 40, 40, 24],
-          [-120, 44, 44, 22],
-          [-88, 50, 32, 20],
-          [-40, 58, 26, 18],
-          [40, 58, 26, 18],
-          [88, 50, 32, 20],
-          [120, 44, 44, 22],
-          [150, 40, 40, 24],
-        ].forEach(([t, e, o, n]) => u(t, e, o, n, [-0.62, -0.1, 0])),
-        [
-          [-170, 6, 40, 24],
-          [-145, -6, 34, 22],
-          [-118, 2, 24, 16],
-          [118, 2, 24, 16],
-          [145, -6, 34, 22],
-          [170, 6, 40, 24],
-        ].forEach(([t, e, o, n]) => u(t, e, o, n, [-0.4, -0.85, 0])),
-        [
-          [-135, 56, 40, 9],
-          [-70, 68, 26, 8],
-          [100, 62, 28, 8],
-          [150, 54, 42, 9],
-          [176, 22, 44, 9],
-          [-165, 20, 40, 8],
-          [132, 18, 30, 8],
-        ].forEach(([t, e, o, n]) => u(t, e, o, n, [-0.95, 0.3, 0])));
-      const d = [
-        [4, 46, 54, 18],
-        [-20, 46, 60, 17],
-        [26, 46, 58, 17],
-        [-46, 42, 58, 15],
-        [50, 42, 54, 15],
-        [-70, 34, 46, 13],
-        [72, 34, 44, 13],
-      ];
-      return (
-        d.forEach(([t, e, o, n]) => {
-          u(t, e, o, n, [0.14, -1.45, 0]);
-        }),
-        { skull: l, jaw: c, cap: i, tufts: f, fringeFrom: f.length - d.length }
-      );
-    })(),
-    st = (t, e) => {
-      const o = t.dF,
-        n = t.dU,
-        a = t.dR,
-        s = t.head;
-      return [
-        s[0] + o[0] * e[0] + n[0] * e[1] + a[0] * e[2],
-        s[1] + o[1] * e[0] + n[1] * e[1] + a[1] * e[2],
-        s[2] + o[2] * e[0] + n[2] * e[1] + a[2] * e[2],
-      ];
-    },
-    lt = (t, e) => {
-      const o = t.dF,
-        n = t.dU,
-        a = t.dR;
-      return [
-        o[0] * e[0] + n[0] * e[1] + a[0] * e[2],
-        o[1] * e[0] + n[1] * e[1] + a[1] * e[2],
-        o[2] * e[0] + n[2] * e[1] + a[2] * e[2],
-      ];
-    },
-    ct = {
-      day: {
-        ink: "#070B1E",
-        skin: "#FCEBDA",
-        shirt: "#FFFFFF",
-        panel: "#006FCF",
-        sleeve: "#006FCF",
-        short: "#00175A",
-        sock: "#FFFFFF",
-        pad: "#0A0E22",
-        padHi: "#7E8FBE",
-        shoe: "#FFFFFF",
-        sole: "#0A0E22",
-        hair: "#070B1E",
-        hairHi: "#FFFFFF",
-        num: "#00175A",
-        toneI: "#0A1440",
-        toneB: "#006FCF",
-        toneS: "#3C9BEE",
-        rim: null,
-      },
-      night: {
-        ink: "#04071A",
-        skin: "#F9E3CF",
-        shirt: "#F7FAFE",
-        panel: "#0A7DE6",
-        sleeve: "#0A7DE6",
-        short: "#001B62",
-        sock: "#F4F8FC",
-        pad: "#080C20",
-        padHi: "#7E8FBE",
-        shoe: "#F7FAFE",
-        sole: "#080C20",
-        hair: "#04071A",
-        hairHi: "#E8F2FF",
-        num: "#00175A",
-        toneI: "#061038",
-        toneB: "#0A7DE6",
-        toneS: "#3C9BEE",
-        rim: "#BFE1FF",
-      },
-    },
-    rt = (t, e, o = 0) => {
-      const n = Math.floor(t),
-        s = Math.floor(e),
-        l = t - n,
-        c = e - s,
-        r = l * l * (3 - 2 * l),
-        i = c * c * (3 - 2 * c),
-        f = (t, e) => h(12.9898 * t + 78.233 * e + 37.7 * o);
-      return a(
-        a(f(n, s), f(n + 1, s), r),
-        a(f(n, s + 1), f(n + 1, s + 1), r),
-        i,
-      );
-    },
-    ht = {};
-  function it(t, o, n = 5, a = 1.25) {
-    const s = o + n + a;
-    if (ht[s]) return ht[s];
-    const l = document.createElement("canvas");
-    l.width = l.height = 3 * n;
-    const c = l.getContext("2d");
-    ((c.fillStyle = o),
-      [
-        [0, 0],
-        [n, 0],
-        [0, n],
-        [n, n],
-        [n / 2, n / 2],
-      ].forEach(([t, o]) => {
-        (c.beginPath(), c.arc(3 * t, 3 * o, 3 * a, 0, e), c.fill());
-      }));
-    const r = t.createPattern(l, "repeat");
-    return (r.setTransform(new DOMMatrix().scale(1 / 3)), (ht[s] = r));
+      if (line) {
+        ctx.strokeStyle = line;
+        ctx.lineWidth = width;
+        ctx.stroke(path);
+      }
+    };
+    const stroke = (d, width = 1.5, color = ink) =>
+      paint(null, d, color, width);
+    const oval = (x, y, rx, ry, color) => {
+      ctx.fillStyle = color;
+      ctx.beginPath();
+      ctx.ellipse(x, y, rx, ry, 0, 0, Math.PI * 2);
+      ctx.fill();
+    };
+    // Rear locks and the ends of a tied headband.
+    ctx.save();
+    ctx.rotate(airflow * 0.065);
+    paint(
+      "#133464",
+      "M-58 -12Q-103 -22 -139 6L-119 2 -127 10Q-83 -6 -48 12Z",
+      ink,
+    );
+    paint(
+      "#72daff",
+      "M-52 -4Q-95 -10 -137 -34L-119 -15 -129 -15Q-104 -2 -49 9Z",
+      ink,
+    );
+    ctx.restore();
+    paint(
+      skin,
+      "M-53 -20 Q-38 -81 28 -61 Q64 -56 66 -25L61 1 76 19 66 23 64 39 54 64Q52 70 45 70L8 62 -24 43 -48 20Z",
+      ink,
+      3,
+    );
+    paint(
+      shadow,
+      "M-26 -20L60 -30 61 -16 39 -18 45 -11 16 -3 9 15 0 19 7 40 43 68 9 61 -34 35Z",
+    );
+    paint(glow, "M60 5L74 18 61 19 54 14Z");
+    stroke("M61 23L55 21M40 58L47 59M21 21L15 24M24 23L19 27", 1.25, "#9a5145");
+    // Eye, foreshortened upper lid and angled brow.
+    paint("#ffffff", "M14 -8Q33 -12 53 -3Q54 14 38 15Q21 14 14 -8Z", ink, 1.7);
+    oval(41, 4, 8, 11, ink);
+    oval(42, 6, 5.7, 7.2, "#ad572e");
+    oval(43, 3, 3.3, 7, "#15172b");
+    oval(44, 10, 2.7, 1.9, "#ffc973");
+    oval(38, 0, 2.5, 2.6, "#fff");
+    paint(ink, "M6 -14Q26 -14 54 -5L56 -1Q33 -8 21 -6L24 4Z");
+    stroke("M16 -17L43 -11M30 17Q42 20 49 15M52 -13L57 -9", 1.25);
+    paint("#151629", "M6 -33Q18 -31 32 -22L59 -10 46 -11 20 -22Z");
+    // Open jaw at takeoff, clenched teeth through the strike.
+    ctx.save();
+    ctx.translate(56, 36);
+    ctx.rotate(-0.14);
+    ctx.scale(1, 0.65 + 0.78 * exertion);
+    paint("#621e2c", "M-24 3Q-14 -4 7 -4L3 12Q-11 6 -24 3Z", ink, 1.8);
+    paint("#fff", "M-20 2Q-10 -2 6 -3L4 1Q-7 0 -20 2");
+    paint("#f38c80", "M-8 6L2 6 2 10Z");
+    ctx.restore();
+    paint(
+      ink,
+      "M-55 52L-80 58 -70 41 -94 43 -76 22 -99 16 -86 9 -109 -3 -76 -14 -101 -28 -78 -30 -92 -54 -58 -50 -63 -72 -41 -67Q-51 -82 -38 -100L-24 -84 -19 -110 -1 -89Q20 -111 42 -109L30 -96Q59 -100 88 -80L61 -80Q90 -70 92 -44L73 -52 85 -27 63 -34 68 -17 44 -31 48 -20 30 -26Q29 -5 15 5L13 -13 2 -8 -6 16 -15 8 -26 34 -35 28 -41 54 -53 41Z",
+      ink,
+      2.6,
+    );
+    paint(
+      "#29365b",
+      "M-90 -25Q-53 -20 -30 -43L-75 -48 -33 -50 -50 -65 -14 -55Q-36 -75 -34 -88L-7 -67 -13 -95 1 -79Q17 -101 31 -102L17 -86Q33 -96 69 -85L34 -80 64 -71Q40 -76 18 -65L30 -60Q-18 -67 -49 -24L-49 -37 -66 -21Z",
+    );
+    paint(
+      "#455b83",
+      "M-58 -43L-28 -50 -38 -40 -17 -51 -25 -42 -52 -32ZM-12 -64L-24 -76 0 -67 18 -82 8 -70 27 -73 9 -62Z",
+    );
+    paint("#006fcf", "M-79 -8Q-29 -21 4 -44L-8 -26 -12 -14 -67 9Z");
+    paint("#8ce6ff", "M-78 -6L-3 -36 -16 -28 -77 -2Z");
+    paint(skin, "M-8 12Q-31 -12 -40 5Q-41 21 -21 31Q-10 35 -7 26", ink, 2.4);
+    paint(shadow, "M-33 8Q-26 -1 -12 17L-22 16 -18 25Z");
+    stroke("M-34 11Q-33 1 -22 9L-14 17 -20 17 -16 22M-29 28L-35 40", 1.9);
+    stroke(
+      "M-89 -59Q-57 -42 -34 -54M37 -85Q81 -84 99 -56M65 -68L85 -48M-76 15L-96 33",
+      1.7,
+    );
+    stroke("M-68 -41L-55 -37M-20 -83L-12 -76M48 -85L67 -82", 2, "#93d6ff");
+    paint("#fff9", "M6 17Q9 32 4 32Q-2 30 6 17Z");
+    ctx.restore();
   }
+
+  const ct = {
+    day: {
+      ink: "#0b1934",
+      skin: "#ffcca1",
+      shirt: "#ffffff",
+      panel: "#0079d8",
+      sleeve: "#006fcf",
+      short: "#102955",
+      sock: "#f8fbff",
+      pad: "#142442",
+      padHi: "#526896",
+      shoe: "#ffffff",
+      sole: "#0c204a",
+      num: "#002663",
+      toneI: "#e99470",
+      toneB: "#bdcfe6",
+      toneS: "#254577",
+      rim: "#8cdfff",
+    },
+  };
+  const it = (_, color) => color;
   function ft(t, e) {
     const o = [],
       n = t.length,
@@ -825,76 +721,6 @@ const athlete = (() => {
     }
     r && ((t.fillStyle = n), t.fill(c));
   }
-  function Ft(t, e, o, n, s, l, c, r, f, u = 0.3) {
-    const d = new Path2D();
-    for (let t = 0; t < e.length - 1; t++) {
-      const f = e[t],
-        p = e[t + 1],
-        m = N(f.c),
-        M = N(p.c),
-        F = M[0] - m[0],
-        w = M[1] - m[1],
-        g = Math.hypot(F, w),
-        y = Math.max(1, Math.ceil(g / s)),
-        k = g || 1;
-      for (let e = 0; e < y; e++) {
-        const s = (e + 0.5) / y;
-        for (let m = 0; m < o; m++) {
-          const M = (m + 1) % o;
-          if (!f.fr[m] || !f.fr[M]) continue;
-          const g = a(f.val[m], p.val[m], s),
-            y = a(f.val[M], p.val[M], s);
-          if (g < n == y < n) continue;
-          const v = h(37.3 * t + 1.37 * e + 3.1 * m + c);
-          if (v < 0.1) continue;
-          const N = (n - g) / (y - g),
-            b = f.s[m],
-            x = p.s[m],
-            E = f.s[M],
-            T = p.s[M],
-            P = a(a(b[0], x[0], s), a(E[0], T[0], s), N),
-            S = a(a(b[1], x[1], s), a(E[1], T[1], s), N),
-            A = y > g ? 1 : -1,
-            C =
-              l *
-              (0.2 + 0.8 * v * v) *
-              (0.4 + 1.2 * i(0.55 * t + 0.17 * e, 0.1 * c + 0.3 * m));
-          let I = A > 0 ? M : m,
-            B = P,
-            W = S,
-            R = C,
-            D = 0;
-          for (; R > 0 && D < o / 3;) {
-            const t = f.s[I],
-              e = p.s[I],
-              n = a(t[0], e[0], s),
-              l = a(t[1], e[1], s),
-              c = Math.hypot(n - B, l - W);
-            (c >= R
-              ? ((B += ((n - B) * R) / (c || 1)),
-                (W += ((l - W) * R) / (c || 1)),
-                (R = 0))
-              : ((B = n), (W = l), (R -= c), (I = (I + A + o) % o)),
-              D++);
-          }
-          const J = (C - R) * u,
-            L = B + (F / k) * J,
-            q = W + (w / k) * J,
-            j = L - P,
-            z = q - S,
-            U = Math.hypot(j, z) || 1,
-            H = r * (0.6 + 0.8 * v),
-            O = (-z / U) * H,
-            $ = (j / U) * H;
-          (d.moveTo(P + O, S + $),
-            d.lineTo(L, q),
-            d.lineTo(P - O, S - $),
-            d.closePath());
-        }
-      }
-    }
-    ((t.fillStyle = f), t.fill(d));
-  }
   function wt(t, e, o, n) {
     if (e.length < 2) return;
     const [s, l] = (function (t, e) {
@@ -957,9 +783,9 @@ const athlete = (() => {
         const o = (v.s[e][0] - f[t][0]) * y + (v.s[e][1] - f[t][1]) * k;
         (o > N && ((N = o), (x = e)), o < b && ((b = o), (E = e)));
       }
-      const T = (e) => 0.72 + 0.56 * i(0.9 * t + e, l),
+      const T = (e) => 1,
         P = (t, e) =>
-          a * (0.42 + 1.35 * n(0.55 - 0.8 * (v.val ? v.val[t] : 0))) * T(e);
+          a * (0.55 + 0.65 * n(0.55 - 0.8 * (v.val ? v.val[t] : 0))) * T(e);
       (u.push([v.s[x][0] + c, v.s[x][1] + r]),
         d.push([v.s[E][0] + c, v.s[E][1] + r]),
         p.push(P(x, 1)),
@@ -1152,8 +978,8 @@ const athlete = (() => {
         [0.1, 87, 67, 0, 0.2],
         [0.28, 84, 60, 0, 0],
         [0.5, 98, 66, 4, 0],
-        [0.7, 110, 68, 6, 0],
-        [0.84, 118, 62, 4, 0],
+        [0.7, 115, 72, 6, 0],
+        [0.84, 128, 70, 4, 0],
         [0.93, 104, 52, 0, 0],
         [1, 62, 42, 0, 0],
         [1.05, 40, 35, 0, 0],
@@ -1189,7 +1015,7 @@ const athlete = (() => {
     const r = l.pal,
       i = l.flat,
       F = l.k || 1,
-      w = Math.max(0.8, (l.line || 3.4) * F),
+      w = Math.max(0.8, (l.line || 2.55) * F),
       g = l.L,
       y = l.wind || [0, 0, 0],
       v = l.fig || Et(n, 0, y),
@@ -1199,34 +1025,11 @@ const athlete = (() => {
       P = Math.max(9, 46 * F),
       S = Math.max(0.75, 1.5 * F),
       A = F > 0.5,
-      C = (t, e, o, n) => Math.pow(1 - Math.abs(2 * rt(t, e, o) - 1), n),
-      I = (t, e) =>
-        0.2 * (rt(1.4 * Math.cos(e) + t, 1.4 * Math.sin(e) + 2 * t, 7) - 0.5),
-      B = (t, e) => {
-        const o = 1.25 * Math.cos(e),
-          n = 1.25 * Math.sin(e),
-          a = o + 4.4 * t + 0.7 * s.tw,
-          l = n - 1.7 * t,
-          c = Math.max(0, Math.cos(e - 4.71)) ** 2,
-          r = Math.max(0, Math.cos(e - 1.47)) ** 2,
-          h = 1 - 0.92 * Math.max(c, r) * Math.exp(-(((t - 0.5) / 0.17) ** 2));
-        return (
-          0.28 -
-          (1.12 * C(a, l, 3, 5) + 0.8 * C(1.6 * a + 3, 1.4 * l + 1, 5, 7)) * h
-        );
-      },
-      W = (t, e) =>
-        0.12 -
-        1.25 * C(1.1 * Math.cos(e) + 1.4 * t, 1.1 * Math.sin(e) + 3 * t, 4, 5),
-      R = (t, e) => {
-        const o = 1.2 * Math.cos(e),
-          n = 1.2 * Math.sin(e);
-        return (
-          0.12 -
-          1.3 * C(o + 1.3 * t, n + 3.6 * t, 9, 5) -
-          0.85 * C(1.8 * o - t, 1.8 * n + 2 * t, 2, 7)
-        );
-      },
+      I = () => 0,
+      B = (t, e) =>
+        0.1 + 0.25 * Math.sin(e * 2 + 10 * t) * Math.sin(t * 12 + 2 * e),
+      W = (t, e) => 0.08 + 0.15 * Math.sin(3 * e + t * 4),
+      R = (t, e) => 0.2 * Math.sin(t * 8 + 5 * e),
       D = (o, n, a) => {
         _(o, n);
         const s = (function (t) {
@@ -1264,43 +1067,42 @@ const athlete = (() => {
             r.rim &&
               !1 !== a.rim &&
               gt(t, o, n, 0.8 * w, r.rim, E + 3, 0.55 * -w, 0.7 * -w),
+            a.col === r.skin && gt(t, o, n, 1.75 * w, x, E + n),
             (t.fillStyle = a.col),
             t.fill(s),
             t.save(),
             t.clip(s),
             a.under && a.under(o),
-            a.tone && Mt(t, o, n, a.tone, a.t2),
-            a.mid && a.mid(o),
-            a.lit && Mt(t, o, n, a.lit, a.t3, !0),
-            Mt(t, o, n, a.dark || x, a.t1),
-            a.over && a.over(o),
-            !1 !== a.hatch &&
-              Ft(
+            a.tone &&
+              Mt(
                 t,
                 o,
                 n,
-                a.t1,
-                a.sp || T,
-                a.len || P,
-                0.37 * E + n,
-                a.pen || S,
-                a.dark || x,
-              ),
-            a.hatch2 &&
-              mt > 0.9 &&
-              Ft(
-                t,
-                o,
-                n,
+                a.col === r.skin
+                  ? "#dc8b68"
+                  : a.col === r.sleeve
+                    ? "#0050a8"
+                    : "#becfe7",
                 a.t2,
-                1.7 * (a.sp || T),
-                0.6 * (a.len || P),
-                0.53 * E + n + 9,
-                0.7 * (a.pen || S),
-                a.dark || x,
               ),
+            a.mid && a.mid(o),
+            a.lit && Mt(t, o, n, a.lit, a.t3, true),
+            Mt(
+              t,
+              o,
+              n,
+              a.col === r.skin
+                ? "#b75c49"
+                : a.col === r.sleeve
+                  ? "#002c78"
+                  : a.col === r.short
+                    ? "#071937"
+                    : "#839dc6",
+              a.t1 - 0.15,
+            ),
+            a.over && a.over(o),
             t.restore(),
-            gt(t, o, n, w * (a.w || 1), x, E + n),
+            a.col !== r.skin && gt(t, o, n, w * (a.w || 1), x, E + n),
             s);
       },
       J = (e, n, a = 1) => {
@@ -1387,7 +1189,7 @@ const athlete = (() => {
             S.lineTo(o[0], o[1]));
         }
         const B = N(c)[3],
-          W = 12.5 * B;
+          W = 11.8 * B;
         if (((t.lineCap = "round"), (t.lineJoin = "round"), i))
           return (
             (t.fillStyle = i),
@@ -1686,7 +1488,7 @@ const athlete = (() => {
             const c = ft(s.pad, 2);
             (D(c, 12, {
               col: r.pad,
-              lit: it(t, r.sock, 4, 1),
+              lit: "#324671",
               t3: 0.7,
               t1: -2,
               hatch: !1,
@@ -1759,7 +1561,7 @@ const athlete = (() => {
           col: r.shirt,
           fold: B,
           tone: it(t, r.toneB, 5, 1.3),
-          t2: 0.22,
+          t2: 0.46,
           t1: -0.08,
           w: 1.15,
           len: 1.15 * P,
@@ -1771,8 +1573,55 @@ const athlete = (() => {
           },
           over: (e) => {
             const o = e.length - 1;
+            // Cloth folds follow the torso mesh as the shoulders rotate.
+            const patch = (color, points) => {
+              const poly = points.map(([u, d]) =>
+                Q(e, o * u, (d * Math.PI) / 180),
+              );
+              if (poly.every((v) => p(v.n, b(v.p)) > 0))
+                et(
+                  t,
+                  poly.map((v) => N(v.p)),
+                  color,
+                );
+            };
+            for (const side of [0, 180]) {
+              const shade = "#3d66923b";
+              patch(shade, [
+                [0.01, side + 21],
+                [0.12, side + 36],
+                [0.23, side + 108],
+                [0.08, side + 55],
+                [0.05, side + 94],
+              ]);
+              patch(shade, [
+                [0.32, side + 36],
+                [0.55, side + 20],
+                [0.31, side + 46],
+                [0.19, side + 68],
+              ]);
+              patch(shade, [
+                [0.7, side + 144],
+                [0.58, side + 122],
+                [0.67, side + 150],
+                [0.59, side + 148],
+                [0.44, side + 130],
+                [0.54, side + 159],
+              ]);
+              patch("#6ccfff", [
+                [0.01, side + 15],
+                [0.61, side + 15],
+                [0.33, side + 23],
+              ]);
+              patch("#07285d", [
+                [0.02, side + 10],
+                [0.48, side + 4],
+                [0.15, side + 16],
+              ]);
+            }
             (tt(t, e, 0.5 * o, 270, "65", r.num, 74, 1.9),
-              tt(t, e, 0.48 * o, 84, "65", r.num, 72, 1.9));
+              tt(t, e, 0.46 * o, 90, "65", r.num, 76, 2.45),
+              tt(t, e, 0.676 * o, 90, "AMEX", r.num, 25, 2.2));
           },
         }),
           X(
@@ -1809,320 +1658,8 @@ const athlete = (() => {
         } else yt(t, a, 28, 1.3 * w, x);
       },
       H = () => {
-        const o = v.torso,
-          l = b(n.head);
-        D(o.neck, 10, {
-          col: r.skin,
-          tone: it(t, r.toneI),
-          t2: 0.42,
-          t1: 0.02,
-          len: 0.5 * P,
-        });
-        const u = (e) => {
-            (!i &&
-              r.rim &&
-              (t.save(),
-              t.translate(0.6 * -w, 0.75 * -w),
-              e.forEach((e) => et(t, e.poly, r.rim)),
-              t.restore()),
-              e.forEach((e) => et(t, e.poly, i || r.hair)));
-          },
-          m = [],
-          F = [];
-        (at.tufts.forEach((t, e) => {
-          (p(lt(n, t.n), l) < (e >= at.fringeFrom ? -0.6 : -0.05) ? m : F).push(
-            ((t) => {
-              const e = st(n, t.b),
-                o = lt(n, t.n),
-                a = lt(n, t.sw),
-                s = f(d(o, 0.7), a, 0.75),
-                l = f(f(e, s, t.L), y, 0.36 * t.L),
-                c = f(e, f(d(o, 0.8), a, 0.15), 0.55 * t.L),
-                r = N(e),
-                h = N(c),
-                i = N(l),
-                u = t.w * r[3],
-                p = [],
-                m = [];
-              for (let t = 0; t <= 6; t++) {
-                const e = t / 6,
-                  o = 1 - e,
-                  n = o * o * r[0] + 2 * o * e * h[0] + e * e * i[0],
-                  a = o * o * r[1] + 2 * o * e * h[1] + e * e * i[1],
-                  s = 2 * o * (h[0] - r[0]) + 2 * e * (i[0] - h[0]),
-                  l = 2 * o * (h[1] - r[1]) + 2 * e * (i[1] - h[1]),
-                  c = Math.hypot(s, l) || 1,
-                  f = u * Math.pow(1 - e, 0.8);
-                (p.push([n - (l / c) * f, a + (s / c) * f]),
-                  m.push([n + (l / c) * f, a - (s / c) * f]));
-              }
-              return { poly: p.concat(m.reverse()), a: r, c: h, e: i };
-            })(t),
-          );
-        }),
-          u(m));
-        const E = at.skull.concat(at.jaw).map((t) => N(st(n, t))),
-          T = new Path2D();
-        pt(T, E);
-        const A = N(n.head)[3];
-        i
-          ? ((t.fillStyle = i), t.fill(T))
-          : ((t.strokeStyle = x),
-            (t.lineJoin = "round"),
-            (t.lineWidth = 1.5 * w),
-            t.stroke(T),
-            (t.fillStyle = r.skin),
-            t.fill(T));
-        const C = at.cap.filter(
-            (t) => p(M(lt(n, [t[0] + 4, t[1] - 14, t[2]])), l) > -0.04,
-          ),
-          I = C.map((t) => N(st(n, t))),
-          B = new Path2D();
-        if ((pt(B, I.length > 2 ? I : at.cap.map((t) => N(st(n, t)))), !i)) {
-          (t.save(), t.clip(T));
-          const o = C.map((t) => N(st(n, [t[0] - 2, t[1] - 11, t[2]]))),
-            h = new Path2D();
-          (o.length > 2 && pt(h, o), (t.fillStyle = it(t, r.toneI)), t.fill(h));
-          const i = p(n.dR, g) > 0 ? -1 : 1;
-          et(
-            t,
-            [
-              [-30, -40, 46 * i],
-              [10, -60, 38 * i],
-              [30, -78, 12 * i],
-              [20, -90, 50 * i],
-              [-50, -60, 60 * i],
-            ].map((t) => N(st(n, t))),
-            x,
-          );
-          for (let e = 0; e < 9; e++) {
-            const o = -2 - 5 * e,
-              a = N(st(n, [34 - 2.4 * e, o, 54 * i])),
-              s = N(st(n, [26 - 2.4 * e, o - 16, 46 * i]));
-            ((t.strokeStyle = x),
-              (t.lineWidth = Math.max(0.6, 0.7 * S)),
-              t.beginPath(),
-              t.moveTo(a[0], a[1]),
-              t.lineTo(s[0], s[1]),
-              t.stroke());
-          }
-          t.restore();
-          const f = (t) => N(st(n, t)),
-            u = (t) => p(M(lt(n, t)), l);
-          if (
-            ([
-              [1, 26],
-              [-1, -26],
-            ].forEach(([o, n]) => {
-              const s = [0.82, 0.02, 0.57 * o];
-              if (u(s) < 0.06) return;
-              const l = a(1.22, 1, c(0.5, 1.1, A)),
-                h = (t, e) => [
-                  60 - 0.38 * Math.abs(e * l),
-                  t * l - 5,
-                  n + e * l * 1.08,
-                ],
-                i = [
-                  h(8, 15 * -o),
-                  h(11, 4 * o),
-                  h(6, 18 * o),
-                  h(-7, 13 * o),
-                  h(-9, 6 * -o),
-                ].map(f);
-              et(t, i, "#FFFFFF");
-              const d = f(h(2, 2 * o)),
-                p = Math.max(1.6, 7.4 * l * d[3] * Math.max(0.5, u(s))),
-                m = 10 * l * d[3];
-              (t.save(),
-                t.beginPath(),
-                t.moveTo(i[0][0], i[0][1]),
-                i.slice(1).forEach((e) => t.lineTo(e[0], e[1])),
-                t.closePath(),
-                t.clip(),
-                (t.fillStyle = x),
-                t.beginPath(),
-                t.ellipse(d[0], d[1], p, m, 0, 0, e),
-                t.fill(),
-                d[3] > 0.9 &&
-                  ((t.fillStyle = r.toneB),
-                  t.beginPath(),
-                  t.ellipse(
-                    d[0] + 0.1 * p,
-                    d[1] + 0.34 * m,
-                    0.6 * p,
-                    0.44 * m,
-                    0,
-                    0,
-                    e,
-                  ),
-                  t.fill(),
-                  (t.fillStyle = x),
-                  t.beginPath(),
-                  t.ellipse(d[0], d[1], 0.42 * p, 0.42 * m, 0, 0, e),
-                  t.fill()),
-                t.restore(),
-                (t.fillStyle = "#fff"),
-                t.beginPath(),
-                t.arc(
-                  d[0] - 2.2 * l * d[3],
-                  d[1] - 3.8 * l * d[3],
-                  2.8 * l * d[3],
-                  0,
-                  e,
-                ),
-                t.fill());
-              const M = [h(8, 20 * -o), h(13, 2 * o), h(7, 23 * o)].map(f);
-              ot(t, M[0], M[1], M[2], 3.8 * d[3], x, 0.08);
-              const F = [h(6, 20 * o), h(4, 26 * o), h(0, 29 * o)].map(f);
-              ot(t, F[0], F[1], F[2], 2.4 * d[3], x, 0.05);
-              const w = [h(-12, 9 * -o), h(-14, 4 * o), h(-9, 13 * o)].map(f);
-              ot(t, w[0], w[1], w[2], 1.6 * d[3], x, 0.1);
-              const g = [h(19, 20 * -o), h(25, 2 * o), h(33, 26 * o)].map(f);
-              ot(t, g[0], g[1], g[2], 3.8 * d[3], x, 0.12);
-            }),
-            u([0.94, -0.24, 0]) > -0.2)
-          ) {
-            const e = f([77, -18, 0]),
-              o = f([68, -25, 0]);
-            ((t.strokeStyle = x),
-              (t.lineWidth = Math.max(0.8, S)),
-              (t.lineCap = "round"),
-              t.beginPath(),
-              t.moveTo(e[0], e[1]),
-              t.lineTo(o[0], o[1]),
-              t.stroke());
-          }
-          if (u([0.9, -0.42, 0]) > -0.1) {
-            const e = s.mouth;
-            if (e > 0.3) {
-              const o = f([61, -43, -11]),
-                n = f([61, -43, 11]),
-                a = f([64, -42, 0]),
-                s = f([58, -46 - 17 * e, 0]),
-                l = new Path2D();
-              (l.moveTo(o[0], o[1]),
-                l.quadraticCurveTo(a[0], a[1], n[0], n[1]),
-                l.quadraticCurveTo(s[0], s[1], o[0], o[1]),
-                l.closePath(),
-                (t.fillStyle = x),
-                t.fill(l),
-                t.save(),
-                t.clip(l),
-                et(
-                  t,
-                  [
-                    [66, -38, -14],
-                    [66, -38, 14],
-                    [63, -46, 14],
-                    [63, -46, -14],
-                  ].map(f),
-                  "#FFFFFF",
-                ),
-                t.restore());
-            } else {
-              const e = f([62, -46, -12]),
-                o = f([64, -44, 0]),
-                n = f([62, -46, 12]);
-              ot(t, e, o, n, 2 * e[3], x);
-            }
-          }
-          [
-            [1, 63],
-            [-1, -63],
-          ].forEach(([e, o]) => {
-            if (p(d(n.dR, e), l) < 0.12) return;
-            const a = [
-              [1, 10, o],
-              [6, -2, 1.04 * o],
-              [2, -16, o],
-              [-6, -18, o],
-              [-10, -2, o],
-              [-6, 12, o],
-            ].map(f);
-            et(t, a, x);
-            const s = [
-              [0, 8, o],
-              [4, -2, 1.04 * o],
-              [1, -14, o],
-              [-5, -15, o],
-              [-8, -2, o],
-              [-5, 10, o],
-            ].map(f);
-            (et(t, s, r.skin), ot(t, s[1], s[3], s[4], 1.4 * s[0][3], x));
-          });
-        }
-        if (
-          (!i &&
-            r.rim &&
-            (t.save(),
-            t.translate(0.6 * -w, 0.75 * -w),
-            (t.fillStyle = r.rim),
-            t.fill(B),
-            t.restore()),
-          (t.fillStyle = i || r.hair),
-          t.fill(B),
-          u(F),
-          i)
-        )
-          return;
-        const W = A < 0.62,
-          R = N(f(n.head, n.dU, 20)),
-          J = 96 * A,
-          L = Math.atan2(-p(g, k.u), p(g, k.r)),
-          q = W ? 22 : 58,
-          j = new Path2D();
-        for (let t = 0; t < q; t++) {
-          const e = (t / (q - 1)) * 2 - 1,
-            o = L + 1.3 * e,
-            n = h(2.3 * t),
-            a = h(3.9 * t),
-            s = 1 - e * e,
-            l = J * (0.64 + 0.05 * Math.sin(0.9 * t)),
-            c = J * (0.08 + 0.3 * n * n) * (0.35 + 0.65 * s),
-            r = J * (0.06 + 0.22 * a * a) * (0.35 + 0.65 * s),
-            i = 0.028 * J * (0.5 + s),
-            f = Math.cos(o),
-            u = Math.sin(o);
-          (j.moveTo(R[0] + f * (l - r), R[1] + u * (l - r)),
-            j.lineTo(R[0] + f * l - u * i, R[1] + u * l + f * i),
-            j.lineTo(R[0] + f * (l + c), R[1] + u * (l + c)),
-            j.lineTo(R[0] + f * l + u * i, R[1] + u * l - f * i),
-            j.closePath());
-        }
-        (t.save(), t.clip(B), (t.fillStyle = r.hairHi), t.fill(j), t.restore());
-        const z = r.hairHi;
-        (F.forEach((e, o) => {
-          if (W && o % 3) return;
-          const n = W ? 1 : 2 + (o % 3);
-          for (let s = 0; s < n; s++) {
-            const l = 3.2 * (s - (n - 1) / 2) * A,
-              c = 0.1 + 0.14 * h(3.1 * o + s),
-              r = 0.62 + 0.3 * h(5.3 * o + s),
-              i = [a(e.a[0], e.e[0], c) + l, a(e.a[1], e.e[1], c) + 0.6 * l],
-              f = [
-                a(e.c[0], e.e[0], 0.2) + 0.7 * l,
-                a(e.c[1], e.e[1], 0.2) + 0.4 * l,
-              ],
-              u = [a(e.a[0], e.e[0], r), a(e.a[1], e.e[1], r)];
-            ot(t, i, f, u, (1 + 1.5 * h(o + 2.7 * s)) * A, z, 0.15);
-          }
-        }),
-          F.forEach((e, o) => {
-            if (o % 2) return;
-            const n = 10 * (h(1.9 * o) - 0.5) * A;
-            ot(
-              t,
-              [a(e.c[0], e.e[0], 0.3) + n, a(e.c[1], e.e[1], 0.3)],
-              [e.e[0] + n, e.e[1]],
-              [
-                e.e[0] + 0.5 * (e.e[0] - e.c[0]) + n,
-                e.e[1] + 0.5 * (e.e[1] - e.c[1]),
-              ],
-              0.9 * A,
-              x,
-              0.2,
-            );
-          }));
+        D(v.torso.neck, 10, { col: r.skin, tone: r.toneI, t2: 0.48, t1: 0.04 });
+        portrait(t, N(n.head), s.head, s.mouth, y[0]);
       },
       O = [
         ["armF", n.EF],
@@ -2209,19 +1746,19 @@ const athlete = (() => {
   function Wt(t) {
     const [o, n, a] = Bt(t),
       [s, l, c] = Bt(t + 0.5),
-      r = e * (t - 0.35),
+      r = e * (t - 0.42),
       h = Math.cos(r);
     return At({
-      lean: 15 + 2 * Math.cos(2 * r),
+      lean: 22 + 2.4 * Math.cos(2 * r),
       arch: -3,
-      tw: 0.55 * h,
+      tw: 0.42 * h,
       htw: -0.45 * h,
-      head: -2,
-      aN: 4 + 52 * h,
-      eN: 96 + 20 * h,
+      head: 4,
+      aN: -11 + 62 * h,
+      eN: 91 + 18 * h,
       wN: 6,
-      aF: 4 - 52 * h,
-      eF: 96 - 20 * h,
+      aF: -11 - 62 * h,
+      eF: 91 - 18 * h,
       wF: 6,
       abN: 13,
       abF: 13,
@@ -2229,10 +1766,10 @@ const athlete = (() => {
       fbF: -10,
       hN: o,
       kN: n,
-      fN: a,
+      fN: -Math.min(26, Math.max(-65, o - n)) + a * 0.48,
       hF: s,
       kF: l,
-      fF: c,
+      fF: -Math.min(26, Math.max(-65, s - l)) + c * 0.48,
       air: 18 * Math.pow(Math.max(0, Math.cos(e * (2 * t - 0.92))), 2),
       mouth: 0.4,
       openN: 0.3,
@@ -2273,7 +1810,7 @@ const athlete = (() => {
       rollF: 0,
       hN: 46,
       kN: 44,
-      fN: 10,
+      fN: 6,
       hF: -30,
       kF: 14,
       fF: -36,
@@ -2309,20 +1846,20 @@ const athlete = (() => {
       tw: -0.1,
       htw: 0,
       head: 36,
-      aN: -34,
+      aN: -60,
       eN: 14,
-      aF: -30,
+      aF: -52,
       eF: 16,
       abN: 14,
       abF: 14,
       rollN: 0,
       rollF: 0,
-      hN: 82,
-      kN: 106,
-      fN: 8,
+      hN: 88,
+      kN: 119,
+      fN: 31,
       hF: 72,
       kF: 100,
-      fF: 6,
+      fF: 28,
       lbN: 7,
       lbF: 7,
       mouth: 0.5,
@@ -2336,7 +1873,7 @@ const athlete = (() => {
       head: 42,
       aN: 112,
       eN: 38,
-      aF: 132,
+      aF: 112,
       eF: 18,
       rollN: 0,
       rollF: 0,
@@ -2359,7 +1896,7 @@ const athlete = (() => {
       head: 42,
       aN: 236,
       eN: -62,
-      aF: 146,
+      aF: 134,
       eF: 6,
       rollN: 0,
       rollF: 0,
@@ -2380,14 +1917,14 @@ const athlete = (() => {
       arch: -22,
       tw: -0.95,
       htw: 0.3,
-      head: 30,
+      head: 21,
       hy: -8,
-      aN: 262,
-      eN: -90,
+      aN: 249,
+      eN: -102,
       wN: -14,
       abN: 24,
       fbN: 10,
-      aF: 146,
+      aF: 134,
       eF: 6,
       wF: 8,
       abF: 6,
@@ -2413,8 +1950,8 @@ const athlete = (() => {
       aN: 274,
       eN: -100,
       tw: -1.05,
-      head: 26,
-      aF: 132,
+      head: 29,
+      aF: 112,
     }),
     Ot = At({
       yaw: 18,
@@ -2422,7 +1959,7 @@ const athlete = (() => {
       arch: 4,
       tw: 0.8,
       htw: -0.3,
-      head: 46,
+      head: 38,
       hy: -4,
       aN: 170,
       eN: 0,
@@ -2437,10 +1974,10 @@ const athlete = (() => {
       rollF: -40,
       hN: 6,
       kN: 18,
-      fN: -48,
-      hF: -3,
-      kF: 24,
-      fF: -50,
+      fN: -20,
+      hF: -10,
+      kF: 43,
+      fF: 6,
       air: 430,
       mouth: 1,
       openN: 1,
@@ -2525,7 +2062,7 @@ const athlete = (() => {
       card: 1172,
     },
     Ie = [
-      [Qt.run, Wt(3.85)],
+      [Qt.run, Wt(2.85)],
       [Qt.stride, Dt],
       [Qt.pen, Jt],
       [Qt.crouch, Lt],
@@ -2547,7 +2084,7 @@ const athlete = (() => {
         const n = {};
         for (const s of St) n[s] = a(t[s], e[s], o);
         return n;
-      })(Rt, Wt(0.1 + 3.75 * Math.pow(e, 1.28)), c(0, 0.16, e));
+      })(Rt, Wt(0.85 + 2 * Math.pow(e, 1.18)), c(0, 0.16, e));
     }
     if (t >= Qt.land) return Kt;
     let e = 0;
@@ -2567,7 +2104,14 @@ const athlete = (() => {
   function pose(frame, x, ground, scale, angle) {
     const angles = Be(frame);
     const joints = j(angles);
-    const lift = c(417, 475, frame) * (1 - c(660, 752, frame)) * 205;
+    // Ease from the planted feet to a ballistic arc. Knee flexion no longer pulls the hips down in flight.
+    const takeoff = s(410, 475, frame),
+      fall = s(880, 1016, frame);
+    const altitude = 625 + 504 * (1 - (1 - takeoff) ** 2) - 665 * fall ** 1.7;
+    const lift =
+      (altitude - joints.drop - angles.air) *
+      c(401, 435, frame) *
+      (1 - c(978, 1016, frame));
     const body = H(joints, [0, joints.drop + angles.air + lift, 0], angles.yaw);
     v([0, lift, 0], angle, 0, 5600, scale, x, ground - lift * scale);
     const hand = N(body.tipN),
@@ -2592,7 +2136,15 @@ const athlete = (() => {
       });
       ctx.restore();
     }
-    return { render, palm, hip };
+    return {
+      render,
+      palm,
+      hip,
+      head: N(body.head),
+      wrist,
+      guide: N(body.tipF),
+      heel: N(body.heelN),
+    };
   }
   return { pose };
 })();

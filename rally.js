@@ -56,21 +56,21 @@
     const [from, a] = keys[Math.max(0, idx - 1)],
       [to, b] = keys[idx];
     const frame = idx ? mix(a, b, range(p, from, to)) : a;
-    const pull = ease(0.335, 0.492, p);
-    const scale = mix(Math.min(0.555 * h, 0.89 * w) / 1000, unit, pull);
+    const pull = ease(0.31, 0.472, p);
+    const scale = mix(Math.min(0.58 * h, 0.86 * w) / 1000, unit, pull);
     const run = range(p, 0.039, 0.389);
     const x =
       -0.17 * w * (1 - ease(0, 0.115, p)) +
       mix(
-        -0.165 * w,
-        (compact ? 0.345 : 0.388) * w,
+        -0.125 * w,
+        (compact ? 0.377 : 0.402) * w,
         run * (1.31 - 0.31 * run),
       ) +
       w *
         ((compact ? 0.037 : 0.103) * ease(0.375, 0.71, p) +
-          0.026 * ease(0.67, 0.867, p));
+          (compact ? -0.04 : 0.026) * ease(0.696, 0.78, p));
     const angle =
-      26 -
+      29 -
       35 * ease(0.32, 0.535, p) +
       44 * ease(0.586, 0.697, p) +
       10 * ease(0.697, 0.748, p) -
@@ -95,7 +95,7 @@
     ground = h * 0.84;
     radius = unit * 123;
     const { palm } = player(contact);
-    hitX = palm[0] + radius * 0.83;
+    hitX = palm[0] + radius * 0.79;
     hitY = palm[1] + radius * 0.22;
     landing = w * (compact ? 0.826 : 0.785);
     requestDraw();
@@ -114,14 +114,14 @@
     let r = mix(diameter / 2, 1.32 * radius, ease(0, 0.252, p));
     if (p > 0.27) {
       x = mix(x, hitX, smooth(set ** (compact ? 3.36 : 1.7)));
-      y = mix(y, hitY, smooth(set)) - 0.073 * h * Math.sin(Math.PI * set);
+      y = mix(y, hitY, smooth(set)) - 0.066 * h * Math.sin(Math.PI * set);
       r = mix(r, radius, smooth(set));
     }
     if (p > contact) {
-      const zoom = Math.min(3.05, (w * 0.167) / radius);
+      const zoom = Math.min(4.4, (w * 0.182) / radius);
       const size = 1 + (zoom - 1) * flight ** 2;
       r = radius * size;
-      x = mix(hitX, landing, 1 - (1 - flight) ** (compact ? 3.6 : 2.12));
+      x = mix(hitX, landing, 1 - (1 - flight) ** (compact ? 4.4 : 2.12));
       y = mix(hitY, ground - radius * zoom, flight * (1.27 - 0.27 * flight));
       y += splat * r * 0.5;
       r += expand * 0.98 * Math.hypot(w, h);
@@ -133,8 +133,8 @@
       y,
       r,
       spin,
-      sx: 1 + 0.55 * splat - 0.15 * squash,
-      sy: 1 - 0.5 * splat + 0.1 * squash,
+      sx: 1 + 0.55 * splat - 0.21 * squash,
+      sy: 1 - 0.5 * splat + 0.15 * squash,
     };
   }
   function streak(x, y, dx, dy, thick, color) {
@@ -149,7 +149,149 @@
     ctx.lineTo(x - nx + dx * 0.18, y - ny + dy * 0.18);
     ctx.fill();
   }
-  function action(p, body, orb) {
+  // The timeline holds the instant of contact, then lets the ball outrun the arm.
+  // Integrate a short ramp into and out of the hold so reverse scroll follows it exactly.
+  function timing(scroll) {
+    const stops = [
+      [0, 0],
+      [0.6, 0.6],
+      [0.664, 0.665],
+      [0.691, contact],
+      [0.711, contact],
+      [0.729, 0.748],
+      [0.796, floorHit],
+      [0.843, 0.854],
+      [1, 1],
+    ];
+    const i = stops.findIndex(([s]) => s >= scroll);
+    if (i <= 0) return 0;
+    const [s, a] = stops[i - 1],
+      [end, b] = stops[i];
+    return mix(a, b, range(scroll, s, end));
+  }
+  // The same camera projects the athlete's joints and the original DOM ball.
+  function lens(p, scroll, body, orb) {
+    const close = ease(0.465, 0.617, p) * (1 - ease(0.714, 0.789, p));
+    const punch = ease(0.661, contact, p) * (1 - ease(0.714, 0.748, p));
+    const recoil = range(scroll, 0.708, 0.755);
+    const kick = Math.sin(13 * recoil) * Math.exp(-4 * recoil) * (1 - recoil);
+    const rotation = -0.145 * close + 0.223 * punch + 0.033 * kick;
+    const co = Math.cos(rotation),
+      si = Math.sin(rotation);
+    const [hx, hy] = body.head;
+    const centerX = mix(hx, orb.x, 0.53),
+      centerY = mix(hy, orb.y, 0.45);
+    const tx = mix(centerX, w * 0.505, close) + kick * 12;
+    const ty = mix(centerY, h * 0.434, close) + kick * 18;
+    const dx = orb.x - centerX,
+      dy = orb.y - centerY;
+    const maxScale = Math.min(
+      (w * 0.455) / (Math.abs(dx * co - dy * si) + orb.r),
+      (h * 0.334) / (Math.abs(dx * si + dy * co) + orb.r),
+    );
+    const zoom =
+      1 +
+      close * (Math.max(1, Math.min(maxScale, compact ? 2.18 : 2.42)) - 1) +
+      punch * 0.22;
+    const view = new DOMMatrix()
+      .translate(tx, ty)
+      .rotate((rotation * 180) / Math.PI)
+      .scale(zoom)
+      .translate(-centerX, -centerY);
+    const point = view.transformPoint({ x: orb.x, y: orb.y });
+    return { view, zoom, close, punch, x: point.x, y: point.y, rotation };
+  }
+  function atmosphere(p, cam) {
+    const { close, punch, x, y } = cam;
+    if (!close && !punch) return;
+    ctx.save();
+    const size = Math.min(w, h);
+    const glow = ctx.createRadialGradient(
+      x,
+      y,
+      0,
+      x,
+      y,
+      Math.hypot(w, h) * 0.77,
+    );
+    glow.addColorStop(0, "#22a8ff");
+    glow.addColorStop(0.37, "#004ea5");
+    glow.addColorStop(1, "#000f37");
+    ctx.globalAlpha = close * 0.86;
+    ctx.fillStyle = glow;
+    ctx.fillRect(0, 0, w, h);
+    // Perspective streaks converge on the palm as the camera pushes in.
+    for (let i = 0; i < 124; i++) {
+      const angle = i * 2.399963,
+        cos = Math.cos(angle),
+        sin = Math.sin(angle);
+      const rand = Math.sin(i * 126.21) ** 2;
+      const start = size * (0.35 + 0.48 * rand - 0.19 * punch);
+      const len = size * (0.28 + 0.62 * Math.cos(i * 2.46) ** 2);
+      ctx.globalAlpha = close * (0.045 + 0.23 * punch) * (0.5 + 0.5 * rand);
+      streak(
+        x + start * cos,
+        y + start * sin,
+        len * cos,
+        len * sin,
+        size * (i % 4 ? 0.0018 : 0.014),
+        "#bde9ff",
+      );
+    }
+    ctx.restore();
+  }
+  function hitEffects(p, scroll, cam) {
+    const wave = range(scroll, 0.687, 0.749);
+    if (wave === 0 || wave === 1) return;
+    const size = Math.min(w, h),
+      power = Math.sin(wave * Math.PI) ** 0.7;
+    const spot = cam.view.transformPoint({ x: hitX, y: hitY });
+    const r = radius * cam.zoom;
+    ctx.save();
+    ctx.translate(spot.x, spot.y);
+    const flare = ctx.createRadialGradient(0, 0, r * 0.72, 0, 0, r * 3.5);
+    flare.addColorStop(0, "#ffffff");
+    flare.addColorStop(0.4, "#57d3ff66");
+    flare.addColorStop(1, "#009bff00");
+    ctx.fillStyle = flare;
+    ctx.globalAlpha = 0.66 * power;
+    ctx.fillRect(-4 * r, -4 * r, 8 * r, 8 * r);
+    for (let i = 0; i < 3; i++) {
+      ctx.globalAlpha = (1 - wave) * power;
+      ctx.strokeStyle = i === 0 ? "white" : "#a7efff";
+      ctx.lineWidth = (i === 0 ? 8 : 2) * power;
+      ctx.beginPath();
+      ctx.ellipse(
+        0,
+        0,
+        r + size * wave * (0.85 + 0.135 * i),
+        r + size * wave * (0.26 + 0.04 * i),
+        -0.78,
+        0,
+        2 * Math.PI,
+      );
+      ctx.stroke();
+    }
+    for (let i = 0; i < 60; i++) {
+      const a = i * 2.4 + 0.12 * wave,
+        d =
+          r * (0.92 + (i % 7) * 0.09) +
+          wave * wave * size * (0.37 + 0.7 * Math.sin(i * 12) ** 2);
+      const len = r * (i % 3 ? 0.25 : 1.4) * (1 - wave);
+      ctx.globalAlpha = power;
+      streak(
+        Math.cos(a) * d,
+        Math.sin(a) * d,
+        Math.cos(a) * len,
+        Math.sin(a) * len,
+        size * (i % 4 ? 0.003 : 0.009),
+        i % 4 ? "#fff" : "#ffe069",
+      );
+    }
+    ctx.restore();
+  }
+
+  function action(p, body, orb, cam, scroll) {
     const [x, y] = body.hip;
     const speed = ease(0.073, 0.175, p) * (1 - ease(0.329, 0.413, p));
     const jump = ease(0.404, 0.45, p) * (1 - ease(0.49, 0.59, p));
@@ -157,6 +299,16 @@
     const flight = range(p, contact, floorHit);
     const size = Math.min(h, w);
     ctx.clearRect(0, 0, w, h);
+    atmosphere(p, cam);
+    ctx.save();
+    ctx.transform(
+      cam.view.a,
+      cam.view.b,
+      cam.view.c,
+      cam.view.d,
+      cam.view.e,
+      cam.view.f,
+    );
     ctx.save();
     ctx.fillStyle = "#06166b55";
     ctx.beginPath();
@@ -226,6 +378,8 @@
     }
     ctx.restore();
     body.render(ctx);
+    ctx.restore();
+    hitEffects(p, scroll, cam);
   }
   function burst(node, radius) {
     const x = landing,
@@ -271,13 +425,14 @@
       progress = mix(progress, target, 1 - Math.exp(-dt / 46));
       requestDraw();
     }
-    const p = progress;
+    const p = timing(progress);
     const fade = 1 - ease(0.012, 0.135, p);
     const label = ease(0.106, 0.174, p) * (1 - ease(0.781, 0.83, p));
-    const menuFade = 1 - ease(0.78, 0.856, p);
+    const menuFade = 1 - ease(0.442, 0.565, p);
     visible(scene, p > 0 && p < 0.955);
     visible(hero, p < 0.98);
-    visible(skip, !$("nav").offsetWidth && p > 0.14 && p < 0.82);
+    visible(skip, (!$("nav").offsetWidth || p > 0.55) && p > 0.14 && p < 0.82);
+    skip.classList.toggle("during-hit", p > 0.552);
     visible(details, p > 0.869);
     details.inert = p < 0.946;
     visible(ink, p > 0.85 && p < 1);
@@ -285,25 +440,27 @@
       for (const el of fadeNodes) el.style.opacity = fade;
       hero.style.setProperty("--fade", fade);
       $("header").style.opacity = menuFade;
-      $("header").inert = p > 0.825;
+      $("header").inert = p > 0.554;
       $(".base").inert = p > 0.1;
       $("h1").style.translate = -w * 0.42 * (1 - fade) + "px 0";
       const orb = trajectory(p);
-      const k = (2 * orb.r) / diameter;
+      const body = player(p);
+      const cam = lens(p, progress, body, orb);
+      const k = (2 * orb.r * cam.zoom) / diameter;
       ball.style.transform =
         "translate(" +
-        (orb.x - originX) +
+        (cam.x - originX) +
         "px," +
-        (orb.y - originY) +
+        (cam.y - originY) +
         "px) scale(" +
         k * orb.sx +
         "," +
         k * orb.sy +
         ") rotate(calc(var(--turn,0deg) + " +
-        orb.spin +
+        (orb.spin + (cam.rotation * 180) / Math.PI) +
         "deg))";
       if (p > 0 && p < 0.955) {
-        action(p, player(p), orb);
+        action(p, body, orb, cam, progress);
         const jump = p >= 0.394,
           smash = p >= 0.61;
         const slide = smash
@@ -317,10 +474,11 @@
             ? 1 - ease(0.558, 0.61, p)
             : 1 - ease(0.35, 0.394, p);
         beat.textContent = smash ? "SMASH!" : jump ? "JUMP." : "RUN.";
-        beat.style.opacity = label * alpha * smooth(slide);
+        beat.style.opacity =
+          label * alpha * smooth(slide) * (1 - 0.94 * cam.close);
         beat.style.transform =
           "translateX(" + -32 * (1 - smooth(slide)) + "%) skewX(-8deg)";
-        $(".tracker").style.opacity = label;
+        $(".tracker").style.opacity = label * (1 - ease(0.47, 0.555, p));
         $(".tracker i").style.transform = "scaleX(" + range(p, 0.1, 0.83) + ")";
       }
     }
