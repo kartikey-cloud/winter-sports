@@ -6,7 +6,8 @@ GitHub Pages serves the invitation from the root of `main`. Set the two ISO time
 
 ## Scroll animation
 
-- `player.js` projects an articulated 3D player onto a transparent canvas. The stance and swing use the original rig from `classic.html`, a new ankle path for the approach and a separately drawn face.
+- `press.js` draws the opening poster with the same athlete used for the spike. It also draws the lightning strokes during takeoff and contact.
+- `player.js` projects an articulated 3D player onto a transparent canvas. The rig is derived from `classic.html`. The ankles support the weight of the crouch while the hips and upper back rotate separately. Takeoff occurs at 0.453 and the palm meets the ball at 0.65 on the pose timeline.
 - `rally.js` maps scroll position to pose and camera motion. It uses the same ball image from the opening poster through the spike and bounce. The final rotation aligns the white panel with the accessible match information in the HTML.
 - `style.css` keeps the action on the page and shows the poster and invitation in normal reading order when reduced motion is enabled. No video or frame sequence is loaded.
 

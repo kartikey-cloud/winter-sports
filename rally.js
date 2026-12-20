@@ -4,7 +4,7 @@
     hero = $(".hero"),
     scene = $(".rally"),
     details = $("#details");
-  const canvas = $("canvas"),
+  const canvas = $(".rally canvas"),
     ctx = canvas.getContext("2d");
   const motion = matchMedia("(prefers-reduced-motion: no-preference)");
   if (!ctx || typeof athlete === "undefined") return;
@@ -14,7 +14,7 @@
   const ball = $(".ball"),
     art = $(".art"),
     skip = $(".skip");
-  const fadeNodes = document.querySelectorAll("h1,.base,.orbit,.spark");
+  const fadeNodes = document.querySelectorAll("h1,.base,.cover");
   const clamp = (x) => Math.min(1, Math.max(0, x));
   const range = (x, a, b) => clamp((x - a) / (b - a));
   const smooth = (x) => x * x * (3 - 2 * x);
@@ -34,33 +34,48 @@
     dirty = false;
   let swing, hitX, hitY, radius, landing, compact, printR, printY;
 
-  // An overhead approach along the screen's Y axis. Swing around the
-  // shoulder as the feet plant, then look up at the hand from below.
+  // The screen direction remains south until the last stride. Arc to a
+  // profile view of the plant, then lift the camera alongside the spiker.
   const track = [
-    // scroll, floor Y, height in viewports, azimuth, pitch
-    [0, -0.32, 0.31, 90, 57],
-    [0.1, 0.246, 0.39, 90, 49],
-    [0.23, 0.705, 0.49, 90, 32],
-    [0.32, 0.88, 0.55, 81, 13],
-    [0.41, 0.91, 0.55, 51, 1],
-    [0.453, 0.9, 0.48, 65, 2],
-    [0.538, 0.86, 0.365, 33, -4],
-    [0.585, 0.86, 0.365, 35, -5],
+    // scroll, floor Y, model height, azimuth, pitch
+    [0, -0.45, 0.34, 90, 57],
+    [0.105, 0.186, 0.42, 90, 49],
+    [0.222, 0.715, 0.55, 90, 27],
+    [0.284, 0.86, 0.629, 83, 11],
+    [0.325, 0.887, 0.697, 57, 5],
+    [0.377, 0.885, 0.746, 15, 1],
+    [0.393, 0.885, 0.724, 11, 1],
+    [0.423, 0.885, 0.667, 9, 1],
+    [0.454, 0.886, 0.585, 18, 0],
+    [0.475, 0.887, 0.517, 23, -2],
+    [0.498, 0.886, 0.461, 26, -4],
+    [0.549, 0.866, 0.412, 26, -6],
+    [0.59, 0.86, 0.365, 35, -5],
     [0.65, 0.86, 0.365, 62, -5],
     [0.712, 0.86, 0.365, 67, 0],
     [0.775, 0.86, 0.365, 54, 6],
   ];
   function player(p) {
     const [floor, height, angle, pitch] = athlete.spline(track, p);
-    const scale = (unit * height) / 0.365;
-    return athlete.pose(
-      p,
-      w * (0.49 - (compact ? 0.129 : 0.037) * ease(0.652, 0.716, p)),
-      h * floor,
-      scale,
-      angle,
-      pitch,
-    );
+    const scale = Math.min((unit * height) / 0.365, w * 0.00098);
+    const approach = ease(0.313, 0.393, p);
+    const travel =
+      scale *
+      (105 * ease(0.368, 0.479, p) +
+        26 * ease(0.392, 0.45, p) * (1 - ease(0.45, 0.49, p)));
+    const drift = compact
+      ? 0.105 * ease(0.447, 0.494, p) * (1 - ease(0.538, 0.606, p))
+      : 0;
+    const x =
+      w *
+        (0.49 -
+          drift -
+          approach * (compact ? 0.027 : 0.061) -
+          (compact ? 0.129 : 0.037) * ease(0.652, 0.716, p)) +
+      (travel +
+        w * (compact ? 0.027 : 0.061) * ease(0.49, 0.59, p) -
+        scale * 105 * ease(0.49, 0.59, p));
+    return athlete.pose(p, x, h * floor, scale, angle, pitch);
   }
   function size() {
     w = hero.offsetWidth;
@@ -104,10 +119,15 @@
       mix(originY, h * 0.214, arc) - h * 0.098 * Math.sin(arc * Math.PI);
     const reach = range(p, 0.23, contact);
     let x = mix(tossX, hitX, set) + radius * 0.81 * Math.sin(set * Math.PI);
+    if (compact)
+      x += w * 0.079 * ease(0.32, 0.461, p) * (1 - ease(0.53, 0.603, p));
     let y =
       mix(tossY, hitY, set) -
       radius * 2.05 * Math.sin(reach * Math.PI) +
-      radius * 1.12 * ease(0.446, 0.525, p) * (1 - ease(0.525, 0.588, p));
+      radius *
+        (compact ? 0.46 : 1.12) *
+        ease(0.446, 0.525, p) *
+        (1 - ease(0.525, 0.588, p));
     let r = mix(diameter * 0.5, radius, ease(0, 0.17, p));
     const smack = ease(0.646, contact, p) * (1 - ease(contact, 0.666, p));
     let sx = 1 - 0.124 * smack,
@@ -150,43 +170,32 @@
     [1, 1],
   ];
   const framing = [
-    // scroll, face dominance, head-to-ball framing, roll (degrees)
+    // scroll, focus on eyes, head-to-ball framing, roll (degrees)
     [0, 0, 0, 0],
-    [0.255, 0, 0, 0],
-    [0.332, 0.21, 0, -3],
-    [0.405, 1, 0, -7],
-    [0.422, 1, 0, -7],
-    [0.49, 0.115, 0.092, -3],
-    [0.532, 0.009, 0.276, 2],
-    [0.598, 0.735, 0, 5],
-    [0.65, 0.113, 0.43, -6],
+    [0.289, 0, 0, 0],
+    [0.392, 0, 0, -2],
+    [0.44, 0, 0, -3],
+    [0.52, 0, 0.092, 1],
+    [0.536, 0.01, 0.205, 2],
+    [0.589, 0.92, 0, 4],
+    [0.602, 0.93, 0, 4],
+    [0.65, 0.147, 0.43, -6],
     [0.69, 0.006, 0.41, -2],
     [0.735, 0, 0.4, 0],
   ];
   function lens(p, scroll, body, orb) {
     const [focus, bias, rotation] = athlete.spline(framing, p);
-    const follow = ease(0.248, 0.41, p) * (1 - ease(0.655, 0.737, p));
+    const follow = ease(0.472, 0.54, p) * (1 - ease(0.655, 0.737, p));
     const punch =
       ease(0.622, freeze, scroll) * (1 - ease(freeze, 0.705, scroll));
-    const close = ease(0.265, 0.403, p) * (1 - ease(0.665, 0.767, p));
-    const faceZoom = Math.min(0.514 * h, 0.682 * w) / (195 * body.head[3]);
-    const release = ease(0.434, 0.532, p) * (1 - ease(0.532, 0.593, p));
-    const wider =
-      1 +
-      follow * (compact ? 0.32 : 0.64) +
-      release * (compact ? 0.108 : 0.004);
+    const close = ease(0.278, 0.45, p) * (1 - ease(0.665, 0.767, p));
+    const faceZoom = Math.min(0.528 * h, 0.685 * w) / (185 * body.head[3]);
+    const wider = 1 + follow * (compact ? 0.29 : 0.575);
     const zoom = mix(wider, faceZoom, focus) + 0.105 * punch;
     const cx = mix(body.head[0], orb.x, bias);
     const cy = mix(body.head[1], orb.y, bias);
     const tx = mix(cx, w * (0.468 + 0.03 * bias), follow);
-    const ty = mix(
-      cy,
-      h *
-        (0.443 -
-          0.092 * release +
-          0.047 * ease(0.4, 0.433, p) * (1 - ease(0.433, 0.468, p))),
-      follow,
-    );
+    const ty = mix(cy, h * (0.31 + 0.139 * ease(0.54, 0.588, p)), follow);
     const view = new DOMMatrix()
       .translate(tx, ty)
       .rotate(rotation)
@@ -232,10 +241,10 @@
       y,
       Math.hypot(w, h) * 0.77,
     );
-    glow.addColorStop(0, "#22a8ff");
-    glow.addColorStop(0.37, "#004ea5");
-    glow.addColorStop(1, "#000f37");
-    ctx.globalAlpha = close * 0.86;
+    glow.addColorStop(0, "#0955de");
+    glow.addColorStop(0.37, "#062769");
+    glow.addColorStop(1, "#000e2d");
+    ctx.globalAlpha = close * 0.39;
     ctx.fillStyle = glow;
     ctx.fillRect(0, 0, w, h);
     // Perspective streaks converge on the palm as the camera pushes in.
@@ -312,6 +321,29 @@
   function action(p, body, orb, cam, scroll) {
     ctx.clearRect(0, 0, w, h);
     atmosphere(cam);
+    const power = ease(0.383, 0.454, p) * (1 - ease(0.474, 0.555, p));
+    if (power) {
+      const chest = cam.view.transformPoint({
+        x: body.shoulder[0],
+        y: body.shoulder[1],
+      });
+      press.flash(
+        ctx,
+        chest.x,
+        chest.y,
+        Math.min(h * 0.57, w * 0.69),
+        power,
+        range(p, 0.38, 0.55),
+      );
+    }
+    press.flash(
+      ctx,
+      cam.x,
+      cam.y,
+      Math.min(h * 0.78, w * 0.84),
+      cam.punch,
+      range(scroll, 0.63, 0.705),
+    );
     ctx.save();
     const { a, b, c, d, e, f } = cam.view;
     ctx.transform(a, b, c, d, e, f);
@@ -341,7 +373,7 @@
     const jump = ease(0.43, 0.555, p) * (1 - ease(0.64, 0.76, p));
     const floorY = h * athlete.spline(track, p)[0];
     ctx.globalAlpha = 0.38 - 0.3 * jump;
-    ctx.fillStyle = "#001644";
+    ctx.fillStyle = "#000824";
     ctx.beginPath();
     ctx.ellipse(
       x,
@@ -400,7 +432,7 @@
       const bounce = range(p, floorHit, 0.815);
       const weight = ease(0.665, floorHit, p) * (1 - ease(floorHit, 0.857, p));
       ctx.globalAlpha = weight * 0.5;
-      ctx.fillStyle = "#001644";
+      ctx.fillStyle = "#000824";
       ctx.beginPath();
       ctx.ellipse(
         orb.x,
@@ -466,14 +498,14 @@
       progress = target;
     else {
       // Cap the distance a coarse wheel step can advance through contact.
-      const next = mix(progress, target, 1 - Math.exp(-dt / 64));
+      const next = mix(progress, target, 1 - Math.exp(-dt / 76));
       const limit =
-        dt * (progress > 0.57 && progress < 0.705 ? 0.00063 : 0.0014);
+        dt * (progress > 0.343 && progress < 0.705 ? 0.00059 : 0.00116);
       progress += Math.max(-limit, Math.min(limit, next - progress));
       requestDraw();
     }
     const [p] = athlete.spline(pace, progress);
-    const fade = 1 - ease(0.01, 0.125, p);
+    const fade = 1 - ease(0.004, 0.095, p);
     const menuFade = 1 - ease(0.035, 0.084, p);
     const label = ease(0.098, 0.16, p) * (1 - ease(0.28, 0.339, p));
     const show = ease(0.923, 0.976, p);
@@ -484,7 +516,12 @@
     visible(details, show > 0);
     details.inert = show < 0.72;
     for (const el of fadeNodes) el.style.opacity = fade;
-    hero.style.setProperty("--fade", fade);
+    $(".cover").style.transform =
+      "translateY(" +
+      (1 - fade) * 12 +
+      "%) scale(" +
+      (1 + 0.145 * (1 - fade)) +
+      ")";
     $("header").style.opacity = menuFade;
     $("header").inert = p > 0.078;
     $(".base").inert = p > 0.1;

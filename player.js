@@ -500,144 +500,123 @@ const athlete = (() => {
     et(t, s.concat(l.reverse()), n);
   }
   // Brush shapes in head space. The two eyes turn and foreshorten independently.
+  // The features rotate toward the set. In profile the distant eye disappears
+  // behind the cheekbone and the nose becomes part of the silhouette.
   function portrait(ctx, center, pose) {
-    const navy = "#001638",
-      paper = "#fbfdff",
-      mid = "#accdf1",
-      blue = "#006fcf";
-    const { turn, tilt, look, breath, fringe, dip } = pose;
-    const jaw = turn * 30,
-      line = 2.2;
+    const ink = "#001539",
+      sun = "#ffc88e",
+      shade = "#145dde",
+      light = "#fff9e9";
+    const { tilt, breath, fringe, look } = pose,
+      turn = n(pose.turn);
     ctx.save();
     ctx.translate(center[0], center[1]);
     ctx.rotate(tilt);
-    ctx.scale(center[3] * 0.95, center[3] * 0.95);
+    ctx.scale(center[3] * 0.96, center[3] * 0.96);
     ctx.lineJoin = "round";
-    ctx.lineCap = "round";
-    function shape(data, fill, stroke, weight = line) {
-      const path = new Path2D(data);
+    function paint(path, fill, stroke, width = 2) {
+      const d = new Path2D(path);
       if (fill) {
         ctx.fillStyle = fill;
-        ctx.fill(path);
+        ctx.fill(d);
       }
       if (stroke) {
-        ctx.lineWidth = weight;
         ctx.strokeStyle = stroke;
-        ctx.stroke(path);
+        ctx.lineWidth = width;
+        ctx.stroke(d);
       }
     }
-    const brush = (d, w = 1.3, color = navy) => shape(d, null, color, w);
-    function dot(x, y, rx, ry, fill) {
-      ctx.beginPath();
-      ctx.ellipse(x, y, rx, ry, 0, 0, e);
-      ctx.fillStyle = fill;
-      ctx.fill();
-    }
-    const hair =
-      "M-59 40 -78 28 -70 26 -91 5 -79 4 -97 -17 -78 -14 -101 -47 -76 -38 -87 -73 -55 -58 -53 -94 -31 -72 -18 -109 -7 -82 Q14 -109 42 -114 L26 -90 70 -103 51 -80 Q79 -84 93 -73 L71 -67 99 -50 74 -47 85 -19 68 -26 71 14 50 38Z";
+    const jaw = turn * 46,
+      nose = turn * 80,
+      cheek = 59 + turn * 10,
+      dip = pose.dip * 0.72;
+    const profile = `M-63 -29 Q-30 -87 54 -55 L${cheek} -20 L${cheek - 3} 0 L${Math.max(58, nose)} ${17 + dip} L${cheek - 5} 23 L${cheek - 5} 36 L${cheek - 10} 41 L${cheek - 7} 47 L${jaw + 13} 74 L${jaw - 8} 77 L${-40 + turn * 20} 51 -61 23Z`;
+    paint(profile, sun, ink, 3);
     ctx.save();
-    ctx.transform(1, 0, fringe, 1, 0, 0);
-    shape(hair, navy, "#b9f1ff", 4);
-    shape(
-      "M-95 -42L-65 -29 -76 -63 -52 -46 -50 -83 -31 -57 -17 -97 -11 -69 25 -103 11 -72 55 -94 39 -69 79 -74 50 -56 76 -49 45 -42 -23 -36 -48 -12Z",
-      "#10488b",
+    ctx.clip(new Path2D(profile));
+    paint(
+      `M-83 -42L${turn * 5 - 26} -19 L${turn * 10 - 35} 13 L${jaw - 28} 47 L${jaw + 8} 75 L-28 87 -75 22Z`,
+      shade,
     );
-    shape(
-      "M-53 -54L-50 -82 -43 -62 -42 -40ZM-25 -48L-18 -89 -15 -75ZM-8 -52L6 -78 28 -103 6 -66ZM29 -51L58 -75 73 -72Z",
-      "#53b8f2",
+    paint(`M-65 7 L-22 41 L${jaw + 6} 71 L${jaw + 20} 76L-30 84 -60 50Z`, ink);
+    paint(
+      `M-31 -44L56 -61 68 -16 51 -29 21 -15 27 -30 -16 -5 -5 -28 -50 -11Z`,
+      "#e79362",
     );
-    ctx.restore();
-    // Side planes, ears and chin.
-    for (const side of [-1, 1]) {
-      ctx.save();
-      ctx.scale(side, 1);
-      ctx.translate(60, 7);
-      shape("M-7 -5 Q21 -27 17 -4 L10 17Q5 25 -7 25Z", mid, navy);
-      brush("M3 14L6 7 2 4Q8 -9 13 -6");
-      ctx.restore();
-    }
-    shape(
-      `M-63 -25Q-56 -71 12 -68Q58 -64 63 -27L58 21L${49 + jaw * 0.33} 47 Q${jaw + 14} 74 ${jaw + 4} 77 L${jaw - 6} 76 L${-47 + jaw * 0.47} 47 -59 29Z`,
-      paper,
-      navy,
-      3,
+    paint(
+      `M${cheek - 12} -44L${cheek - 4} -5 L${nose + 7} 21 L88 19 L86 -29Z`,
+      light,
     );
-    shape(
-      `M-61 -21L-39 -19 -40 6 -24 25 -30 29 -18 48 ${jaw} 75 ${-47 + jaw * 0.47} 46 -58 28Z`,
-      mid,
-    );
-    shape(
-      "M-61 -24L-40 -46 52 -43 61 -24 45 -9 29 -18 2 -5 1 -22 -21 -9 -34 -14 -47 3Z",
-      "#bddaf3",
-    );
-    ctx.save();
     ctx.translate(0, dip);
     for (const side of [-1, 1]) {
-      const far = side * turn;
+      const scale = side > 0 ? 1 - 0.97 * turn : 1 + 0.15 * turn;
+      if (scale < 0.14) continue;
       ctx.save();
-      ctx.translate(turn * 15 + side * (30 - 4 * turn), -1 - 2 * far);
-      ctx.scale(side * (1 - 0.38 * far), 1);
-      shape("M-19 3 L-5 -3 17 -12 14 4 Q5 17 -12 11Z", "#fff", navy, 1.6);
-      const gaze = side * (turn * 6 + 3) - 3;
-      dot(gaze, 2 - look * 3, 7.1, 9, navy);
-      dot(gaze, 4 - look * 3, 5, 5, blue);
-      dot(gaze, 1 - look * 3, 3.35, 6, navy);
-      dot(gaze - 2 * side, -1 - look * 3, 1.9, 2.1, paper);
-      shape("M-20 4 Q-10 -6 22 -16L16 -11 18 -7 Q14 -10 -20 4Z", navy);
-      shape("M-25 0L-15 -9Q9 -25 22 -23L1 -14 -13 -4Z", navy);
-      brush("M-11 14L1 16M-2 21L2 19M6 21L11 17M-26 -8L-20 -4", 1.05);
+      ctx.translate(63 * turn + side * (27 - 13 * turn), -3 - side * turn * 3);
+      ctx.scale(side * scale, 1);
+      paint("M-13 4L-3 -2 16 -6 11 6 1 8Z", light);
+      ctx.save();
+      ctx.translate(side * turn * 6, 2 - 3 * look);
+      paint("M-5 -5 Q-7 8 0 7 Q6 6 5 -6Z", ink);
+      paint("M-3 -2L0 -4 -1 -1 -3 0Z", light);
+      ctx.restore();
+      paint(
+        "M-17 5L-4 -4 20 -9 15 -2 11 -4 -4 0Z M-18 -2L-7 -12 26 -21 14 -13 -9 -5Z",
+        ink,
+      );
+      paint("M-5 13L12 9 2 13Z", ink);
       ctx.restore();
     }
-    ctx.translate(jaw, 0);
-    shape("M-4 8L4 24 0 29 -6 26Z", mid);
-    brush("M0 10L5 24 1 27 M-5 29L-9 26", 1.4);
-    ctx.translate(0, 41);
-    ctx.rotate(-0.1);
-    ctx.scale(1, 0.42 + breath * 0.78);
-    shape("M-20 4Q-5 -6 16 -2 L13 11 -9 10Z", navy, navy);
-    shape("M-16 3 Q-2 -3 14 -1L13 2 -10 5Z", paper);
-    shape("M-8 8Q5 4 12 7L11 9Z", "#74c6ff");
+    paint(
+      `M${nose * 0.77} 3L${nose + 3} 17L${nose * 0.83 - 7} 20L${nose * 0.92} 16Z`,
+      ink,
+    );
+    ctx.translate(jaw * 1.04, 35);
+    ctx.scale(1 - turn * 0.18, 0.45 + breath * 0.88);
+    paint("M-22 4 Q-10 -6 18 -3 L14 10 -8 10Z", ink);
+    paint("M-17 3L-6 0 15 -1 12 2Z", light);
     ctx.restore();
-    // A few large tapered locks. Their tips lag the head on the takeoff.
     ctx.save();
-    ctx.translate(turn * 4, 0);
-    ctx.transform(1, 0, fringe * 0.6, 1, 0, 0);
-    shape(
-      "M-73 -38L-69 4 -60 -7 -52 18 -44 -17 -40 -8 -29 -31 -21 -23 -8 -49 -6 -14 15 -41 19 -28 32 -55 49 -25 48 -38 65 -20 62 -46 74 -37 60 -63 24 -57 35 -79 2 -60 10 -71 -34 -54 -21 -77 -52 -47 -63 -53Z",
-      navy,
-      navy,
+    ctx.transform(1, 0, fringe, 1, 0, 0);
+    const hair =
+      "M-55 43L-72 28 -86 32 -78 16 -97 0 -81 -2 -106 -29 -74 -23 -96 -53 -67 -46 -79 -84 -51 -65 -52 -92 -28 -76 -14 -108 -8 -78 Q17 -102 48 -102 L26 -81 85 -92 61 -73 94 -72 64 -46 42 -39 56 -53 14 -32 23 -48 -9 -21 -8 -37 -33 -14 -37 11 -52 13Z";
+    paint(hair, ink, "#1467ff", 4);
+    paint(
+      "M-77 14L-94 -2 -71 6 -99 -25 -68 -17 -86 -47 -60 -31 -75 -75 -48 -52 -55 -28 -25 -46 -54 -16 -46 -4Z",
+      shade,
     );
-    brush(
-      "M-49 6L-45 -21 M-16 -17L-10 -47 M29 -50L33 -40 M37 -48L57 -20 M-77 -57L-53 -43",
-      1.45,
+    paint(
+      "M-69 -61L-55 -39 -62 -42Z M-29 -76L-13 -102 -11 -86Z M27 -82L76 -90 57 -84Z M-71 6L-88 0 -69 11Z",
+      light,
+    );
+    paint(
+      "M-38 -19 L-8 -41 -20 -13 15 -41 4 -12 43 -48 19 -38 31 -57 66 -53 45 -32 49 -49 77 -72 -6 -65Z",
+      ink,
     );
     ctx.restore();
-    shape(
-      "M-48 16 Q-54 31 -50 33Q-43 36 -48 16M45 27 Q41 36 45 36Q48 36 45 27Z",
-      "#eefaff",
-      "#3373a5",
-      0.85,
-    );
+    ctx.translate(-55 + turn * 40, 9);
+    paint("M13 -7Q-3 -24 -12 -8Q-17 1 -1 17L12 15", sun, ink, 3);
+    paint("M-9 -6Q-4 -14 9 -4L4 2 10 10 -1 6 0 -1Z", ink);
     ctx.restore();
   }
   const ct = {
     day: {
-      ink: "#0b1934",
-      skin: "#fbfdff",
-      shirt: "#06275a",
-      panel: "#0079d8",
-      sleeve: "#072456",
-      short: "#102955",
-      sock: "#f8fbff",
-      pad: "#142442",
-      padHi: "#526896",
-      shoe: "#ffffff",
-      sole: "#0c204a",
-      num: "#ffffff",
-      toneI: "#bdddfa",
-      toneB: "#bdcfe6",
-      toneS: "#254577",
-      rim: "#d8f6ff",
+      ink: "#001331",
+      skin: "#ffc88f",
+      shirt: "#fffcf3",
+      panel: "#0962fa",
+      sleeve: "#fffcf3",
+      short: "#044bd9",
+      sock: "#fffcf3",
+      pad: "#00194c",
+      padHi: "#1264ed",
+      shoe: "#0e55df",
+      sole: "#fffcf3",
+      num: "#00205a",
+      toneI: "#084be2",
+      toneB: "#1a61ef",
+      toneS: "#145fff",
+      rim: "#397fff",
     },
   };
   const it = (_, color) => color;
@@ -948,7 +927,11 @@ const athlete = (() => {
         const o = n(e),
           a = 1 - o,
           s = [0, 1, 2].map(
-            (e) => a * a * t.P[e] + 2 * a * o * t.mid[e] + o * o * t.neck[e],
+            (e) =>
+              a * a * t.P[e] +
+              2 * a * o * t.mid[e] +
+              o * o * t.neck[e] +
+              0.26 * a * o * (2 * t.mid[e] - t.P[e] - t.neck[e]),
           );
         return e < 0
           ? f(s, t.up0, e * x)
@@ -983,8 +966,8 @@ const athlete = (() => {
         [0.26, 84, 62],
       ].map(([t, e, o]) => l(t, e, o, 0, r(t))),
       i = [
-        [-0.13, 92, 76, 0, 1],
-        [-0.04, 91, 74, 0, 0.7],
+        [-0.075, 93, 77, 0, 1],
+        [-0.018, 91, 74, 0, 0.7],
         [0.1, 87, 67, 0, 0.2],
         [0.28, 84, 60, 0, 0],
         [0.5, 98, 66, 4, 0],
@@ -993,7 +976,7 @@ const athlete = (() => {
         [0.93, 104, 52, 0, 0],
         [1, 62, 42, 0, 0],
         [1.05, 40, 35, 0, 0],
-      ].map(([t, e, n, a, s]) => l(t, e, n, a, r(t), d(o, 22 * s)));
+      ].map(([t, e, n, a, s]) => l(t, e, n, a, r(t), d(o, 16 * s)));
     ((i[0].wv = 0.085),
       (i[0].ph = 1 + kt(t)),
       (i[1].wv = 0.04),
@@ -1025,7 +1008,7 @@ const athlete = (() => {
     const r = l.pal,
       i = l.flat,
       F = l.k || 1,
-      w = Math.max(0.8, (l.line || 2.55) * F),
+      w = Math.max(0.7, (l.line || 2.15) * F),
       g = l.L,
       y = l.wind || [0, 0, 0],
       v = l.fig || Et(n, 0, y),
@@ -1037,8 +1020,8 @@ const athlete = (() => {
       A = F > 0.5,
       I = () => 0,
       B = (t, e) =>
-        0.1 + 0.25 * Math.sin(e * 2 + 10 * t) * Math.sin(t * 12 + 2 * e),
-      W = (t, e) => 0.08 + 0.15 * Math.sin(3 * e + t * 4),
+        0.08 + 0.57 * Math.sin(e * 2 + 10 * t) * Math.sin(t * 12 + 2 * e),
+      W = (t, e) => 0.06 + 0.35 * Math.sin(3 * e + t * 4),
       R = (t, e) => 0.2 * Math.sin(t * 8 + 5 * e),
       D = (o, n, a) => {
         _(o, n);
@@ -1076,7 +1059,7 @@ const athlete = (() => {
             })(o, n, g, a.fold),
             r.rim &&
               !1 !== a.rim &&
-              gt(t, o, n, 1.65 * w, r.rim, E + 3, 1.05 * -w, 1.18 * -w),
+              gt(t, o, n, 1.65 * w, r.rim, E + 3, 1.3 * -w, 1.18 * -w),
             a.col === r.skin && gt(t, o, n, 1.75 * w, x, E + n),
             (t.fillStyle = a.col),
             t.fill(s),
@@ -1089,10 +1072,10 @@ const athlete = (() => {
                 o,
                 n,
                 a.col === r.skin
-                  ? "#c1dcf6"
+                  ? "#1567fa"
                   : a.col === r.sleeve || a.col === r.shirt
-                    ? "#051c44"
-                    : "#becfe7",
+                    ? "#1162f4"
+                    : "#123f9f",
                 a.t2,
               ),
             a.mid && a.mid(o),
@@ -1102,12 +1085,12 @@ const athlete = (() => {
               o,
               n,
               a.col === r.skin
-                ? "#78a3db"
+                ? "#00184a"
                 : a.col === r.sleeve || a.col === r.shirt
-                  ? "#00132e"
+                  ? "#00184b"
                   : a.col === r.short
-                    ? "#071937"
-                    : "#839dc6",
+                    ? "#00194c"
+                    : "#031a53",
               a.t1 - 0.15,
             ),
             a.over && a.over(o),
@@ -1498,7 +1481,7 @@ const athlete = (() => {
             const c = ft(s.pad, 2);
             (D(c, 12, {
               col: r.pad,
-              lit: "#153d74",
+              lit: "#1243c2",
               t3: 0.7,
               t1: -2,
               hatch: !1,
@@ -1596,7 +1579,7 @@ const athlete = (() => {
                 );
             };
             for (const side of [0, 180]) {
-              const shade = "#051333bb";
+              const shade = "#001746";
               patch(shade, [
                 [0.01, side + 21],
                 [0.12, side + 36],
@@ -1618,7 +1601,7 @@ const athlete = (() => {
                 [0.44, side + 130],
                 [0.54, side + 159],
               ]);
-              patch("#6ccfff", [
+              patch("#297eff", [
                 [0.01, side + 15],
                 [0.61, side + 15],
                 [0.33, side + 23],
@@ -1826,15 +1809,15 @@ const athlete = (() => {
     [
       0.348,
       At({
-        lean: 24,
-        arch: 1,
-        tw: -0.38,
+        lean: 26,
+        arch: -3,
+        tw: -0.34,
         htw: 0.3,
         head: 14,
-        aN: -79,
+        aN: -71,
         eN: 34,
-        aF: -33,
-        eF: 62,
+        aF: -43,
+        eF: 52,
         hN: 42,
         kN: 40,
         fN: 1,
@@ -1844,98 +1827,101 @@ const athlete = (() => {
       }),
     ],
     [
-      0.379,
+      0.375,
       At({
-        lean: 30,
-        arch: 2,
-        tw: -0.23,
+        lean: 34,
+        arch: -9,
+        tw: -0.26,
         head: 21,
-        aN: -104,
-        eN: 14,
-        aF: -91,
+        aN: -99,
+        eN: 12,
+        aF: -87,
         eF: 9,
-        abN: 28,
-        abF: 23,
-        hN: 50,
-        kN: 83,
-        fN: 30,
-        hF: 39,
-        kF: 81,
-        fF: 22,
+        abN: 24,
+        abF: 20,
+        hN: 55,
+        kN: 82,
+        fN: 27,
+        hF: 38,
+        kF: 82,
+        fF: 44,
         openN: 0.92,
         openF: 0.91,
       }),
     ],
     [
-      0.411,
+      0.395,
       At({
-        lean: 32,
-        arch: 2,
-        tw: -0.22,
-        head: 30,
-        aN: -80,
-        eN: 12,
-        aF: -71,
+        lean: 30,
+        arch: -22,
+        tw: -0.21,
+        head: 28,
+        aN: -114,
+        eN: 9,
+        aF: -103,
         eF: 11,
-        abN: 31,
-        abF: 29,
-        hN: 76,
-        kN: 114,
-        fN: 38,
-        hF: 64,
-        kF: 108,
-        fF: 44,
-        lbN: 10,
-        lbF: 9,
+        abN: 18,
+        abF: 21,
         openN: 0.95,
-        openF: 0.95,
+        openF: 0.97,
+      }),
+    ],
+    [
+      0.415,
+      At({
+        lean: 17,
+        arch: -55,
+        tw: -0.12,
+        head: 36,
+        aN: -92,
+        eN: 11,
+        aF: -61,
+        eF: 26,
+        abN: 21,
+        abF: 25,
+        openN: 1,
+        openF: 1,
       }),
     ],
     [
       0.431,
       At({
-        lean: 20,
-        arch: -3,
-        tw: -0.12,
-        head: 30,
-        aN: 4,
-        eN: 19,
-        aF: 21,
-        eF: 17,
-        abN: 36,
-        fbN: 29,
+        lean: 5,
+        arch: -47,
+        tw: -0.1,
+        head: 41,
+        aN: -22,
+        eN: 24,
+        aF: 16,
+        eF: 32,
+        abN: 31,
+        fbN: 20,
         abF: 24,
-        hN: 54,
-        kN: 88,
-        fN: 32,
-        hF: 45,
-        kF: 86,
-        fF: 35,
-        openN: 0.92,
-        openF: 0.92,
+        openN: 1,
+        openF: 1,
       }),
     ],
     [
       0.453,
       At({
-        lean: 8,
-        arch: -8,
+        lean: 1,
+        arch: -22,
         tw: -0.15,
-        head: 36,
-        aN: 112,
-        eN: 26,
-        abN: 49,
-        fbN: 40,
-        aF: 123,
+        head: 39,
+        aN: 95,
+        eN: 29,
+        abN: 41,
+        fbN: 32,
+        aF: 116,
         eF: 15,
         abF: 22,
         fbF: 15,
-        hN: 6,
-        kN: 13,
-        fN: -25,
-        hF: 0,
-        kF: 17,
-        fF: -28,
+        hN: 4,
+        kN: 10,
+        fN: -17,
+        hF: -4,
+        kF: 12,
+        fF: -18,
         openN: 0.95,
         openF: 1,
       }),
@@ -1970,8 +1956,8 @@ const athlete = (() => {
       0.544,
       At({
         yaw: 27,
-        lean: -9,
-        arch: -12,
+        lean: -5,
+        arch: -23,
         tw: -0.91,
         htw: 0.32,
         head: 30,
@@ -1986,12 +1972,12 @@ const athlete = (() => {
         abF: 18,
         fbF: 3,
         rollF: -31,
-        hN: 7,
-        kN: 101,
-        fN: -6,
-        hF: 36,
-        kF: 99,
-        fF: -25,
+        hN: -14,
+        kN: 82,
+        fN: 11,
+        hF: 23,
+        kF: 105,
+        fF: -9,
         openN: 1,
         openF: 1,
       }),
@@ -2000,8 +1986,8 @@ const athlete = (() => {
       0.602,
       At({
         yaw: 29,
-        lean: -10,
-        arch: -14,
+        lean: -4,
+        arch: -31,
         tw: -1.06,
         htw: 0.43,
         head: 26,
@@ -2016,12 +2002,12 @@ const athlete = (() => {
         abF: 23,
         fbF: -3,
         rollF: -22,
-        hN: 10,
-        kN: 107,
-        fN: 5,
-        hF: 43,
-        kF: 99,
-        fF: -18,
+        hN: -16,
+        kN: 84,
+        fN: 6,
+        hF: 31,
+        kF: 107,
+        fF: -15,
         openN: 1,
         openF: 1,
       }),
@@ -2190,26 +2176,68 @@ const athlete = (() => {
     ...St.map((name) => pose[name]),
   ]);
   function pose(pct, x, ground, scale, angle, pitch) {
-    const phase = 1.1 + 1.9 * (0.76 * (pct / 0.32) + 0.24 * (pct / 0.32) ** 2);
-    const gait = running(Math.min(3, phase));
+    const phase =
+      0.34 + 2.66 * (0.77 * (pct / 0.32) + 0.23 * (pct / 0.32) ** 2);
+    const gait = pct < 0.32 ? running(phase) : plant;
     const angles =
       pct <= 0.32
         ? gait.pose
         : Object.fromEntries(
             spline(controls, pct).map((value, i) => [St[i], value]),
           );
+    // Pin the feet during compression. The hips pass over the instep
+    // before the heel lifts and the toes push off.
+    const load = c(0.349, 0.38, pct) * (1 - c(0.439, 0.458, pct));
+    if (load > 0) {
+      const [height, advance, lift] = spline(
+        [
+          [0.349, 459, -78, 0],
+          [0.374, 393, -48, 0],
+          [0.395, 326, -27, 0],
+          [0.411, 348, -9, 0],
+          [0.432, 449, 17, 4],
+          [0.45, 578, 36, 24],
+          [0.458, 603, 45, 35],
+        ],
+        pct,
+      );
+      for (const side of ["N", "F"]) {
+        const near = side === "N";
+        const pitch = lift * o;
+        const reach =
+          (near ? 50 : -46) -
+          advance +
+          102 * (1 - Math.cos(pitch)) +
+          50 * Math.sin(pitch);
+        const drop = height - 50 * Math.cos(pitch) - 102 * Math.sin(pitch);
+        const knee = Math.acos(
+          n((reach ** 2 + drop ** 2 - S * S - A * A) / (2 * S * A), -1, 1),
+        );
+        const thigh =
+          Math.atan2(reach, drop) +
+          Math.atan2(A * Math.sin(knee), S + A * Math.cos(knee));
+        angles["h" + side] = a(angles["h" + side], thigh / o, load);
+        angles["k" + side] = a(angles["k" + side], knee / o, load);
+        angles["f" + side] = a(
+          angles["f" + side],
+          (knee - thigh) / o - lift,
+          load,
+        );
+        angles["lb" + side] *= 1 - load;
+      }
+    }
     const joints = j(angles);
-    const plantWeight = c(0.32, 0.375, pct);
+    const plantWeight = c(0.314, 0.365, pct);
     // Preserve the centre of mass through take-off and the knee tuck.
     const floor = a(gait.hip, joints.drop, plantWeight);
     const ascent = s(0.453, 0.58, pct),
       descent = s(0.587, 0.748, pct);
     const height =
-      597 + 502 * (2 * ascent - ascent * ascent) - 544 * descent * descent;
+      596 + 503 * (2 * ascent - ascent * ascent) - 544 * descent * descent;
     const elevation = a(
       floor,
       height,
-      c(0.446, 0.464, pct) * (1 - c(0.721, 0.754, pct)),
+      c(0.447, 0.457, pct) * (1 - c(0.721, 0.754, pct)),
     );
     const lateral =
       (1 - plantWeight) * gait.sway -
@@ -2231,18 +2259,18 @@ const athlete = (() => {
     const palm = [a(wrist[0], hand[0], 0.62), a(wrist[1], hand[1], 0.62)];
     const face = {
       turn:
-        0.08 +
-        0.67 * c(0.244, 0.409, pct) -
-        0.49 * c(0.455, 0.55, pct) -
-        0.39 * c(0.611, 0.65, pct) +
-        0.51 * c(0.65, 0.744, pct),
+        0.04 +
+        0.94 * c(0.275, 0.383, pct) -
+        0.35 * c(0.467, 0.54, pct) -
+        0.56 * c(0.61, 0.65, pct) +
+        0.28 * c(0.65, 0.74, pct),
       tilt:
         -0.03 +
         (1 - plantWeight) * gait.roll -
-        0.335 * c(0.31, 0.424, pct) +
-        0.18 * c(0.433, 0.55, pct) -
+        0.47 * c(0.31, 0.424, pct) +
+        0.21 * c(0.433, 0.55, pct) -
         0.134 * c(0.582, 0.631, pct) +
-        0.426 * c(0.631, 0.65, pct) -
+        0.59 * c(0.631, 0.65, pct) -
         0.037 * c(0.65, 0.74, pct),
       dip:
         14 * c(4, 60, pitch) -
@@ -2284,6 +2312,7 @@ const athlete = (() => {
       hip,
       palm,
       wrist,
+      shoulder: N(body.neck),
       guide: N(body.tipF),
       feet: [N(body.toeN), N(body.toeF)],
       phase,
