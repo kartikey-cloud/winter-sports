@@ -38,18 +38,19 @@
   // profile view of the plant, then lift the camera alongside the spiker.
   const track = [
     // scroll, floor Y, model height, azimuth, pitch
-    [0, -0.45, 0.34, 90, 57],
-    [0.105, 0.186, 0.42, 90, 49],
-    [0.222, 0.715, 0.55, 90, 27],
-    [0.284, 0.86, 0.629, 83, 11],
-    [0.325, 0.887, 0.697, 57, 5],
-    [0.377, 0.885, 0.746, 15, 1],
-    [0.393, 0.885, 0.724, 11, 1],
-    [0.423, 0.885, 0.667, 9, 1],
-    [0.454, 0.886, 0.585, 18, 0],
-    [0.475, 0.887, 0.517, 23, -2],
-    [0.498, 0.886, 0.461, 26, -4],
-    [0.549, 0.866, 0.412, 26, -6],
+    [0, -0.38, 0.34, 90, 54],
+    [0.102, 0.205, 0.408, 90, 45],
+    [0.179, 0.573, 0.49, 88, 33],
+    [0.24, 0.752, 0.556, 81, 20],
+    [0.288, 0.855, 0.62, 69, 11],
+    [0.323, 0.886, 0.666, 55, 6],
+    [0.379, 0.884, 0.62, 15, 1],
+    [0.395, 0.885, 0.592, 11, 1],
+    [0.422, 0.885, 0.572, 9, 1],
+    [0.453, 0.884, 0.618, 18, 0],
+    [0.475, 0.888, 0.563, 23, -2],
+    [0.493, 0.89, 0.488, 26, -4],
+    [0.546, 0.866, 0.411, 26, -6],
     [0.59, 0.86, 0.365, 35, -5],
     [0.65, 0.86, 0.365, 62, -5],
     [0.712, 0.86, 0.365, 67, 0],
@@ -57,14 +58,19 @@
   ];
   function player(p) {
     const [floor, height, angle, pitch] = athlete.spline(track, p);
-    const scale = Math.min((unit * height) / 0.365, w * 0.00098);
-    const approach = ease(0.313, 0.393, p);
+    const scale = Math.min(
+      (unit * height) / 0.365,
+      w *
+        (0.000958 +
+          0.00011 * ease(0.424, 0.455, p) * (1 - ease(0.455, 0.49, p))),
+    );
+    const approach = ease(0.339, 0.393, p);
     const travel =
       scale *
       (105 * ease(0.368, 0.479, p) +
         26 * ease(0.392, 0.45, p) * (1 - ease(0.45, 0.49, p)));
     const drift = compact
-      ? 0.105 * ease(0.447, 0.494, p) * (1 - ease(0.538, 0.606, p))
+      ? 0.109 * ease(0.429, 0.479, p) * (1 - ease(0.538, 0.606, p))
       : 0;
     const x =
       w *
@@ -75,7 +81,7 @@
       (travel +
         w * (compact ? 0.027 : 0.061) * ease(0.49, 0.59, p) -
         scale * 105 * ease(0.49, 0.59, p));
-    return athlete.pose(p, x, h * floor, scale, angle, pitch);
+    return athlete.pose(p, x, h * floor, scale, angle, pitch, true);
   }
   function size() {
     w = hero.offsetWidth;
@@ -123,7 +129,12 @@
       x += w * 0.079 * ease(0.32, 0.461, p) * (1 - ease(0.53, 0.603, p));
     let y =
       mix(tossY, hitY, set) -
-      radius * 2.05 * Math.sin(reach * Math.PI) +
+      radius *
+        (2.05 +
+          (compact ? 0.81 : 0) *
+            ease(0.32, 0.435, p) *
+            (1 - ease(0.435, 0.53, p))) *
+        Math.sin(reach * Math.PI) +
       radius *
         (compact ? 0.46 : 1.12) *
         ease(0.446, 0.525, p) *
@@ -160,42 +171,66 @@
     return { x, y, r, sx, sy, spin };
   }
 
-  // Pause for the instant of contact, with reversible scroll in both directions.
+  // Scroll distance and physical time are separate. Accelerate through
+  // takeoff, stretch the last fraction of the wind-up, then snap to contact.
   const pace = [
     [0, 0],
-    [0.6, 0.6],
-    [0.647, contact],
-    [0.663, contact],
+    [0.12, 0.133],
+    [0.26, 0.261],
+    [0.34, 0.342],
+    [0.393, 0.395],
+    [0.416, 0.417],
+    [0.433, 0.453],
+    [0.467, 0.503],
+    [0.5, 0.541],
+    [0.542, 0.576],
+    [0.572, 0.589],
+    [0.605, 0.599],
+    [0.622, 0.609],
+    [0.648, contact],
+    [0.659, contact],
     [0.75, 0.75],
     [1, 1],
   ];
+  // Camera cues are keyed to the scroll clock, so the camera still moves
+  // through the slow-motion beat at the apex.
   const framing = [
-    // scroll, focus on eyes, head-to-ball framing, roll (degrees)
+    // scroll, eye close-up, ball bias, roll
     [0, 0, 0, 0],
-    [0.289, 0, 0, 0],
+    [0.285, 0, 0, 0],
     [0.392, 0, 0, -2],
-    [0.44, 0, 0, -3],
-    [0.52, 0, 0.092, 1],
-    [0.536, 0.01, 0.205, 2],
-    [0.589, 0.92, 0, 4],
-    [0.602, 0.93, 0, 4],
-    [0.65, 0.147, 0.43, -6],
-    [0.69, 0.006, 0.41, -2],
+    [0.432, 0, 0, -3],
+    [0.476, 0, 0.085, 1],
+    [0.503, 0.015, 0.16, 2],
+    [0.529, 0.32, 0.04, 2],
+    [0.557, 0.89, 0, 1],
+    [0.578, 0.98, 0, -1],
+    [0.598, 1, 0, -2],
+    [0.609, 0.95, 0, -2.5],
+    [0.625, 0.563, 0.012, -3],
+    [0.64, 0.124, 0.27, -5],
+    [0.65, 0, 0.43, -6],
+    [0.69, 0, 0.41, -2],
     [0.735, 0, 0.4, 0],
   ];
   function lens(p, scroll, body, orb) {
-    const [focus, bias, rotation] = athlete.spline(framing, p);
-    const follow = ease(0.472, 0.54, p) * (1 - ease(0.655, 0.737, p));
+    const [focus, bias, rotation] = athlete.spline(framing, scroll);
+    const follow = ease(0.477, 0.548, p) * (1 - ease(0.655, 0.737, p));
     const punch =
-      ease(0.622, freeze, scroll) * (1 - ease(freeze, 0.705, scroll));
+      ease(0.636, freeze, scroll) * (1 - ease(freeze, 0.705, scroll));
     const close = ease(0.278, 0.45, p) * (1 - ease(0.665, 0.767, p));
-    const faceZoom = Math.min(0.528 * h, 0.685 * w) / (185 * body.head[3]);
-    const wider = 1 + follow * (compact ? 0.29 : 0.575);
-    const zoom = mix(wider, faceZoom, focus) + 0.105 * punch;
-    const cx = mix(body.head[0], orb.x, bias);
-    const cy = mix(body.head[1], orb.y, bias);
-    const tx = mix(cx, w * (0.468 + 0.03 * bias), follow);
-    const ty = mix(cy, h * (0.31 + 0.139 * ease(0.54, 0.588, p)), follow);
+    const eyeZoom = Math.min(w / 103, h / 52) / body.head[3];
+    const wide = 1 + follow * (compact ? 0.48 : 1.02);
+    const zoom = wide * Math.pow(eyeZoom / wide, focus) + 0.115 * punch;
+    const aim = ease(0.018, 0.7, focus);
+    const cx = mix(mix(body.head[0], body.eyes[0], aim), orb.x, bias);
+    const cy = mix(mix(body.head[1], body.eyes[1], aim), orb.y, bias);
+    const tx = mix(cx, w * mix(0.473, 0.5, aim), follow);
+    const ty = mix(
+      cy,
+      h * mix(0.292 + 0.161 * ease(0.538, 0.591, p), 0.494, aim),
+      follow,
+    );
     const view = new DOMMatrix()
       .translate(tx, ty)
       .rotate(rotation)
@@ -268,7 +303,7 @@
     ctx.restore();
   }
   function hitEffects(scroll, cam) {
-    const wave = range(scroll, 0.641, 0.707);
+    const wave = range(scroll, 0.645, 0.707);
     if (wave === 0 || wave === 1) return;
     const size = Math.min(w, h),
       power = Math.sin(wave * Math.PI) ** 0.7;
@@ -318,10 +353,38 @@
     ctx.restore();
   }
 
+  // A low spray at the shoe soles gives the viewer a fixed point to
+  // measure the rise against, even as the camera starts to track upward.
+  function pushOff(p) {
+    const t = range(p, 0.448, 0.532);
+    if (t <= 0 || t >= 1) return;
+    const a = 1 - (1 - t) ** 2;
+    const size = Math.min(w * 0.44, h * 0.37);
+    ctx.save();
+    ctx.translate(w * 0.515, h * 0.887);
+    for (let i = 0; i < 33; i++) {
+      const direction = i % 2 ? 1 : -1;
+      const seed = Math.sin(71 * i) ** 2;
+      const spread = size * direction * (0.075 + a * (0.2 + 0.91 * seed));
+      const elevation = size * (0.06 + 0.25 * Math.sin(i * 2.85) ** 2);
+      const y = -elevation * (2.7 * t - 2.4 * t * t);
+      ctx.globalAlpha = (1 - t) ** 1.5 * (i % 4 ? 0.75 : 1) * ease(0, 0.09, t);
+      streak(
+        spread,
+        y,
+        -spread * 0.31,
+        -y * 0.5,
+        size * (i % 4 ? 0.006 : 0.017),
+        i % 3 ? "#1a72ff" : "#fffbed",
+      );
+    }
+    ctx.restore();
+  }
   function action(p, body, orb, cam, scroll) {
     ctx.clearRect(0, 0, w, h);
     atmosphere(cam);
-    const power = ease(0.383, 0.454, p) * (1 - ease(0.474, 0.555, p));
+    pushOff(p);
+    const power = ease(0.411, 0.458, p) * (1 - ease(0.474, 0.553, p));
     if (power) {
       const chest = cam.view.transformPoint({
         x: body.shoulder[0],
@@ -349,7 +412,7 @@
     ctx.transform(a, b, c, d, e, f);
     // Downward parallax from the runner, with lines lifting off on takeoff.
     const run = ease(0.048, 0.19, p) * (1 - ease(0.326, 0.42, p));
-    const lift = ease(0.421, 0.465, p) * (1 - ease(0.51, 0.58, p));
+    const lift = ease(0.428, 0.462, p) * (1 - ease(0.485, 0.542, p));
     const [x, y] = body.hip;
     ctx.save();
     if (run || lift) {
@@ -358,8 +421,8 @@
         const offset = w * (0.069 + 0.465 * Math.sin(i * 12.32) ** 2) * dir;
         const height = (p * 5.8 + i * 0.618) % 1;
         const origin = y + h * (height - 0.53);
-        const len = h * (0.042 + 0.28 * Math.sin(i * 245) ** 2);
-        ctx.globalAlpha = (run * 0.23 + lift * 0.44) * (0.3 + 0.7 * height);
+        const len = h * (0.042 + (0.28 + 0.27 * lift) * Math.sin(i * 245) ** 2);
+        ctx.globalAlpha = (run * 0.23 + lift * 0.77) * (0.3 + 0.7 * height);
         streak(
           x + offset,
           origin,
@@ -370,7 +433,7 @@
         );
       }
     }
-    const jump = ease(0.43, 0.555, p) * (1 - ease(0.64, 0.76, p));
+    const jump = ease(0.45, 0.523, p) * (1 - ease(0.64, 0.76, p));
     const floorY = h * athlete.spline(track, p)[0];
     ctx.globalAlpha = 0.38 - 0.3 * jump;
     ctx.fillStyle = "#000824";
@@ -500,7 +563,14 @@
       // Cap the distance a coarse wheel step can advance through contact.
       const next = mix(progress, target, 1 - Math.exp(-dt / 76));
       const limit =
-        dt * (progress > 0.343 && progress < 0.705 ? 0.00059 : 0.00116);
+        dt *
+        (progress > 0.5 && progress < 0.65
+          ? 0.000325
+          : progress > 0.11 && progress < 0.345
+            ? 0.00046
+            : progress > 0.345 && progress < 0.71
+              ? 0.000595
+              : 0.00118);
       progress += Math.max(-limit, Math.min(limit, next - progress));
       requestDraw();
     }

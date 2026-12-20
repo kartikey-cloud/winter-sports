@@ -548,23 +548,60 @@ const athlete = (() => {
       light,
     );
     ctx.translate(0, dip);
+    // Carry the same eyelids, irises and catchlights from the full figure
+    // into the close-up. Track the set, then tighten the lids on the swing.
+    const focus = pose.focus,
+      lock = pose.lock;
     for (const side of [-1, 1]) {
       const scale = side > 0 ? 1 - 0.97 * turn : 1 + 0.15 * turn;
       if (scale < 0.14) continue;
       ctx.save();
       ctx.translate(63 * turn + side * (27 - 13 * turn), -3 - side * turn * 3);
       ctx.scale(side * scale, 1);
-      paint("M-13 4L-3 -2 16 -6 11 6 1 8Z", light);
+      const upper = -7 - 2 * focus + 2.3 * lock;
+      const lower = 8 + 1.1 * focus - 1.6 * lock;
+      const opening = `M-15 4 Q -6 ${upper + 1} 17 ${upper} L14 1 Q10 ${lower + 3} -6 ${lower}Z`;
+      paint(opening, light);
       ctx.save();
-      ctx.translate(side * turn * 6, 2 - 3 * look);
-      paint("M-5 -5 Q-7 8 0 7 Q6 6 5 -6Z", ink);
-      paint("M-3 -2L0 -4 -1 -1 -3 0Z", light);
+      ctx.clip(new Path2D(opening));
+      paint(`M-17 3 L-12 -15 19 -14 18 -2 Q-2 -4 -17 6Z`, "#9cb5dc");
+      const gaze = turn * 5 + focus * (5.6 - 3.7 * lock);
+      ctx.translate(side * gaze, 2.4 - 3.1 * look - 1.32 * lock);
+      function oval(x, y, rx, ry, color) {
+        ctx.beginPath();
+        ctx.ellipse(x, y, rx, ry, 0, 0, e);
+        ctx.fillStyle = color;
+        ctx.fill();
+      }
+      oval(0, 0, 7.45, 9.05, ink);
+      oval(0, 0.5, 6.32, 7.26, "#0341a4");
+      paint("M-6 1 Q-1 5 6 1 Q1 14 -6 1Z", "#097aff");
+      paint("M-4 4L-1 6 4 4 2 7 -2 7Z", "#56d0ff");
+      oval(0, -0.6, 3.96 + lock * 0.53, 6.45, ink);
+      oval(side * (2.3 - 1.6 * lock), -1.65 + 0.96 * lock, 1.64, 1.64, "#fff");
+      oval(-side * 3.5, 2.4, 0.75, 0.86, "#fff");
       ctx.restore();
       paint(
-        "M-17 5L-4 -4 20 -9 15 -2 11 -4 -4 0Z M-18 -2L-7 -12 26 -21 14 -13 -9 -5Z",
+        `M-17 5 Q-5 ${upper - 5} 23 ${upper - 2} L14 ${upper + 4} Q0 ${upper} -17 5Z`,
         ink,
       );
-      paint("M-5 13L12 9 2 13Z", ink);
+      paint(
+        `M-11 ${lower - 1} Q6 ${lower + 1} 13 3 Q10 ${lower + 3} -11 ${lower - 1}Z`,
+        ink,
+      );
+      paint(
+        `M-18 ${-3 + lock * 2.5} L-8 ${-11 + lock * 1.6} Q8 -19 26 -21 L15 -14 19 -18 Q3 -11 -18 ${-3 + lock * 2.5}Z`,
+        ink,
+      );
+      paint("M-9 14L11 9 2 13Z M10 12L17 8 12 12Z", ink);
+      if (focus > 0.01) {
+        ctx.globalAlpha = focus * 0.74;
+        paint(
+          "M15 11L19 8 15 12Z M17 14L22 10 17 15Z M-16 8L-13 10 -16 9Z M20 -12L28 -14 21 -13Z",
+          ink,
+        );
+        paint("M-15 18L-8 14 9 13 -8 16Z", "#fff1ce");
+      }
       ctx.restore();
     }
     paint(
@@ -1736,52 +1773,62 @@ const athlete = (() => {
       );
     });
   }
-  // Ankle path relative to a moving pelvis. Each leg carries the weight
-  // for 30% of the gait cycle, then folds back and drives the knee forward.
+  // One cycle starts with the near foot landing. The other leg is half
+  // a cycle ahead. The toe rolls off before the heel comes up behind.
   const stride = [
-    [0, 166, 0, 6],
-    [0.095, 46, 0, 0],
-    [0.2, -86, 0, 0],
-    [0.3, -212, 0, -31],
-    [0.42, -335, 63, -64],
-    [0.555, -314, 205, -85],
-    [0.65, -139, 275, -69],
-    [0.76, 64, 192, -48],
-    [0.87, 213, 100, -26],
-    [0.946, 223, 36, 3],
-    [1, 166, 0, 6],
+    [0, 150, 0, 6],
+    [0.066, 66, 0, 0],
+    [0.157, -51, 0, 0],
+    [0.235, -158, 0, -12],
+    [0.3, -246, 0, -43],
+    [0.38, -329, 75, -69],
+    [0.49, -332, 204, -85],
+    [0.592, -204, 280, -78],
+    [0.689, 26, 242, -51],
+    [0.783, 204, 173, -25],
+    [0.879, 255, 84, -4],
+    [0.95, 211, 24, 6],
+    [1, 150, 0, 6],
+  ];
+  // Shoulder, elbow, upper arm spread, forearm angle, wrist. The elbow
+  // leads and the hand follows through on each reversal of the swing.
+  const arm = [
+    [0, -66, 72, 22, -8, -9],
+    [0.067, -68, 78, 23, -7, -8],
+    [0.185, -41, 83, 18, -13, 0],
+    [0.318, 4, 92, 11, -21, 7],
+    [0.45, 43, 105, 8, -31, 6],
+    [0.524, 51, 102, 9, -35, 0],
+    [0.62, 38, 95, 11, -30, -6],
+    [0.748, 0, 83, 16, -22, -9],
+    [0.873, -47, 72, 20, -11, -12],
+    [1, -66, 72, 22, -8, -9],
   ];
   function running(phase) {
-    const beat = e * phase,
-      swing = Math.cos(beat - e * 0.385);
-    const hip = 488 - 24 * Math.cos(2 * (beat - e * 0.135));
+    const beat = e * phase;
+    const drive = Math.cos(beat - 0.29);
+    const low = Math.cos(2 * beat - 1.31);
+    const hip = 483 - 32 * low + 4 * Math.sin(beat);
     const pose = At({
-      lean: 21 + 2.4 * Math.cos(2 * beat),
-      arch: -4,
-      tw: 0.64 * swing,
-      htw: -0.52 * swing,
-      head: 5,
-      openN: 0.21,
-      openF: 0.21,
-      rollN: 49,
-      rollF: -49,
-      lbN: 2,
-      lbF: 2,
+      lean: 19 + 4 * low + 2.6 * Math.sin(beat - 0.8),
+      arch: -7 - 2.9 * Math.sin(beat * 2 - 0.84),
+      tw: -0.64 * Math.cos(beat - 0.37),
+      htw: 0.46 * drive,
+      head: 8,
+      rollN: 56,
+      rollF: -56,
     });
     for (const side of ["N", "F"]) {
-      const dir = side === "N" ? 1 : -1;
-      const [ahead, height, pitch] = spline(
-        stride,
-        (phase + (dir === 1 ? 0 : 0.5)) % 1,
-      );
+      const t = (phase + (side === "N" ? 0 : 0.5)) % 1;
+      const [ahead, height, pitch] = spline(stride, t);
       const ankle =
         height +
         50 * Math.cos(pitch * o) +
         Math.max(46 * Math.sin(pitch * o), -102 * Math.sin(pitch * o));
       const drop = hip - ankle;
-      const distance = Math.min(S + A - 1, Math.hypot(ahead, drop));
+      const distance = Math.min(S + A - 0.5, Math.hypot(ahead, drop));
       const knee = Math.acos(
-        n((distance * distance - S * S - A * A) / (2 * S * A), -1, 1),
+        n((distance ** 2 - S * S - A * A) / (2 * S * A), -1, 1),
       );
       const thigh =
         Math.atan2(ahead, drop) +
@@ -1789,16 +1836,21 @@ const athlete = (() => {
       pose["h" + side] = thigh / o;
       pose["k" + side] = knee / o;
       pose["f" + side] = pitch - (thigh - knee) / o;
-      pose["a" + side] = -9 + dir * 55 * swing;
-      pose["e" + side] = 94 + dir * 14 * Math.cos(beat - e * 0.43);
-      pose["ab" + side] = 14 - dir * 4 * swing;
-      pose["fb" + side] = -16 - dir * 12 * swing;
+      pose["lb" + side] = 1.5 - 3.2 * Math.cos(e * t - 0.4);
+      const [swing, bend, spread, cross, wrist] = spline(arm, t);
+      pose["a" + side] = swing;
+      pose["e" + side] = bend;
+      pose["ab" + side] = spread;
+      pose["fb" + side] = cross;
+      pose["w" + side] = wrist;
+      pose["open" + side] = 0.28 - 0.15 * Math.cos(e * t - 3);
     }
     return {
       pose,
       hip,
-      sway: Math.sin(beat + 0.55) * 21,
-      roll: Math.sin(beat - 0.1) * 0.064,
+      sway: 19 * Math.cos(beat - 0.86),
+      bank: 0.073 * Math.cos(beat - 0.95),
+      roll: 0.049 * Math.sin(beat - 0.22),
     };
   }
   // The final two steps load the knees, draw both arms back and then
@@ -1892,8 +1944,8 @@ const athlete = (() => {
         head: 41,
         aN: -22,
         eN: 24,
-        aF: 16,
-        eF: 32,
+        aF: 32,
+        eF: 30,
         abN: 31,
         fbN: 20,
         abF: 24,
@@ -1908,11 +1960,11 @@ const athlete = (() => {
         arch: -22,
         tw: -0.15,
         head: 39,
-        aN: 95,
+        aN: 99,
         eN: 29,
         abN: 41,
         fbN: 32,
-        aF: 116,
+        aF: 135,
         eF: 15,
         abF: 22,
         fbF: 15,
@@ -1927,7 +1979,7 @@ const athlete = (() => {
       }),
     ],
     [
-      0.489,
+      0.487,
       At({
         yaw: 11,
         lean: 0,
@@ -1938,15 +1990,15 @@ const athlete = (() => {
         eN: -6,
         abN: 38,
         fbN: 11,
-        aF: 149,
+        aF: 153,
         eF: 9,
         abF: 17,
         fbF: 10,
-        hN: -9,
-        kN: 43,
+        hN: -12,
+        kN: 57,
         fN: -15,
-        hF: 18,
-        kF: 65,
+        hF: 21,
+        kF: 76,
         fF: -20,
         openN: 1,
         openF: 1,
@@ -2175,23 +2227,40 @@ const athlete = (() => {
     time,
     ...St.map((name) => pose[name]),
   ]);
-  function pose(pct, x, ground, scale, angle, pitch) {
-    const phase =
-      0.34 + 2.66 * (0.77 * (pct / 0.32) + 0.23 * (pct / 0.32) ** 2);
-    const gait = pct < 0.32 ? running(phase) : plant;
+  function pose(pct, x, ground, scale, angle, pitch, closeUp = false) {
+    // Cadence builds toward the penultimate step. Follow the last stride
+    // into the plant instead of freezing the run cycle on heel strike.
+    const [phase] = spline(
+      [
+        [0, -0.14],
+        [0.115, 0.69],
+        [0.216, 1.66],
+        [0.276, 2.39],
+        [0.32, 3],
+        [0.354, 3.41],
+      ],
+      pct,
+    );
+    const gait = pct < 0.354 ? running(phase) : plant;
     const angles =
       pct <= 0.32
         ? gait.pose
         : Object.fromEntries(
-            spline(controls, pct).map((value, i) => [St[i], value]),
+            spline(controls, pct).map((value, i) => [
+              St[i],
+              a(gait.pose[St[i]], value, c(0.317, 0.343, pct)),
+            ]),
           );
     // Pin the feet during compression. The hips pass over the instep
     // before the heel lifts and the toes push off.
-    const load = c(0.349, 0.38, pct) * (1 - c(0.439, 0.458, pct));
+    const load = c(0.318, 0.326, pct) * (1 - c(0.439, 0.458, pct));
     if (load > 0) {
       const [height, advance, lift] = spline(
         [
-          [0.349, 459, -78, 0],
+          [0.318, 483, -113, -6],
+          [0.32, 475, -100, -5],
+          [0.33, 449, -89, 0],
+          [0.348, 440, -74, 0],
           [0.374, 393, -48, 0],
           [0.395, 326, -27, 0],
           [0.411, 348, -9, 0],
@@ -2203,13 +2272,34 @@ const athlete = (() => {
       );
       for (const side of ["N", "F"]) {
         const near = side === "N";
-        const pitch = lift * o;
-        const reach =
-          (near ? 50 : -46) -
-          advance +
-          102 * (1 - Math.cos(pitch)) +
-          50 * Math.sin(pitch);
-        const drop = height - 50 * Math.cos(pitch) - 102 * Math.sin(pitch);
+        // The trailing shoe recovers in one forward arc. Solve the knee
+        // from this ankle target rather than tweening the joint angles.
+        const recovering = !near && pct < 0.366;
+        const [forward, clearance, roll] = recovering
+          ? spline(
+              [
+                [0.318, -350, 194, 85],
+                [0.325, -282, 258, 79],
+                [0.336, -99, 211, 52],
+                [0.349, -5, 116, 31],
+                [0.36, 21, 22, 4],
+                [0.366, 10, 0, 0],
+              ],
+              pct,
+            )
+          : [0, 0, lift];
+        const pitch = roll * o;
+        const reach = recovering
+          ? forward
+          : (near ? 50 : -46) -
+            advance +
+            102 * (1 - Math.cos(pitch)) +
+            50 * Math.sin(pitch);
+        const drop =
+          height -
+          clearance -
+          50 * Math.cos(pitch) -
+          Math.max(102 * Math.sin(pitch), -46 * Math.sin(pitch));
         const knee = Math.acos(
           n((reach ** 2 + drop ** 2 - S * S - A * A) / (2 * S * A), -1, 1),
         );
@@ -2220,14 +2310,14 @@ const athlete = (() => {
         angles["k" + side] = a(angles["k" + side], knee / o, load);
         angles["f" + side] = a(
           angles["f" + side],
-          (knee - thigh) / o - lift,
+          (knee - thigh) / o - roll,
           load,
         );
         angles["lb" + side] *= 1 - load;
       }
     }
     const joints = j(angles);
-    const plantWeight = c(0.314, 0.365, pct);
+    const plantWeight = c(0.319, 0.344, pct);
     // Preserve the centre of mass through take-off and the knee tuck.
     const floor = a(gait.hip, joints.drop, plantWeight);
     const ascent = s(0.453, 0.58, pct),
@@ -2242,6 +2332,34 @@ const athlete = (() => {
     const lateral =
       (1 - plantWeight) * gait.sway -
       40 * Math.sin(c(0.443, 0.681, pct) * Math.PI);
+    // A stance-side shoulder dips and the other shoulder drives forward.
+    // Bank only the upper body so the grounded shoe stays planted.
+    const bank = gait.bank * (1 - plantWeight);
+    if (bank) {
+      const cos = Math.cos(bank),
+        sin = Math.sin(bank);
+      for (const key of [
+        "neck",
+        "mid",
+        "sN",
+        "sF",
+        "EN",
+        "EF",
+        "WN",
+        "WF",
+        "tipN",
+        "tipF",
+        "head",
+        "lat1",
+        "up1",
+        "fw1",
+        "dhN",
+        "dhF",
+      ]) {
+        const [x, y, z] = joints[key];
+        joints[key] = [x, y * cos - z * sin, y * sin + z * cos];
+      }
+    }
     const body = H(joints, [0, elevation, lateral], angles.yaw);
     v(
       [0, 490, 0],
@@ -2257,13 +2375,19 @@ const athlete = (() => {
       hand = N(body.tipN),
       wrist = N(body.WN);
     const palm = [a(wrist[0], hand[0], 0.62), a(wrist[1], hand[1], 0.62)];
+    const focus = closeUp
+      ? c(0.54, 0.586, pct) * (1 - c(0.616, 0.659, pct))
+      : 0;
     const face = {
+      focus,
+      lock: focus * c(0.578, 0.611, pct),
       turn:
         0.04 +
         0.94 * c(0.275, 0.383, pct) -
         0.35 * c(0.467, 0.54, pct) -
         0.56 * c(0.61, 0.65, pct) +
-        0.28 * c(0.65, 0.74, pct),
+        0.28 * c(0.65, 0.74, pct) -
+        focus * 0.532,
       tilt:
         -0.03 +
         (1 - plantWeight) * gait.roll -
@@ -2271,7 +2395,8 @@ const athlete = (() => {
         0.21 * c(0.433, 0.55, pct) -
         0.134 * c(0.582, 0.631, pct) +
         0.59 * c(0.631, 0.65, pct) -
-        0.037 * c(0.65, 0.74, pct),
+        0.037 * c(0.65, 0.74, pct) +
+        0.135 * focus,
       dip:
         14 * c(4, 60, pitch) -
         7 * c(0.3, 0.423, pct) -
@@ -2283,13 +2408,27 @@ const athlete = (() => {
         0.15 * Math.sin(phase * e) * (1 - plantWeight) +
         0.48 * c(0.328, 0.42, pct) +
         0.38 * c(0.575, 0.646, pct) -
-        0.76 * c(0.665, 0.788, pct),
+        0.76 * c(0.665, 0.788, pct) -
+        0.4 * focus,
       fringe:
-        0.05 * Math.sin(phase * e) * (1 - plantWeight) +
+        0.09 * Math.sin((phase - 0.08) * e) * (1 - plantWeight) +
         0.12 * c(0.342, 0.425, pct) -
         0.27 * c(0.45, 0.54, pct) +
         0.23 * c(0.648, 0.727, pct),
     };
+    // The lens target is the transformed midpoint of the eyes.
+    const eyeX = 63 * n(face.turn),
+      eyeY = face.dip * 0.72 - 3;
+    const eyes = [
+      head[0] +
+        0.96 *
+          head[3] *
+          (eyeX * Math.cos(face.tilt) - eyeY * Math.sin(face.tilt)),
+      head[1] +
+        0.96 *
+          head[3] *
+          (eyeX * Math.sin(face.tilt) + eyeY * Math.cos(face.tilt)),
+    ];
     function render(ctx) {
       ctx.save();
       Tt(ctx, body, angles, {
@@ -2308,6 +2447,7 @@ const athlete = (() => {
     }
     return {
       render,
+      eyes,
       head,
       hip,
       palm,
